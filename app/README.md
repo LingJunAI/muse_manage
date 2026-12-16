@@ -1,43 +1,49 @@
-# 全栈通用源码（app/）
+# 实机源码移植（app/）——1.0.0
 
-这是「Muse 全景管理面板」的**全栈通用源码**，0.4.0 起提供前端参考，0.5.0 起前后端补全。
-
-## 为什么提供源码
-
-只有文字规格时，每个 Muse 实现出的配色深浅、间距、卡片长相都会有偏差。
-0.5.0 起前端组件、后端动作、数据契约全部写全，配合 `design/tokens.json`
-精确令牌与 `assets/screenshots/` 示意图，安装方逐字复制本目录、
-只实现 `server/dataAdapter.ts` 并填入自己的数据，成品与原版一模一样、只换数据。
-
-空间仍须在各自 Muse 环境里生成并绑定安装者自己的数据，
-所以唯一需要安装方动手的就是 dataAdapter 这一层。
+这是「Muse 全景管理面板」作者实机面板的**完整源码脱敏移植**：
+前端、后端、数据表、迁移、小组件与主题全部与实机逐字一致，
+只去掉了作者的真实数据（源码本身不含数据，数据在各自环境里生成），
+版本号写为 1.0.0。拉下来安装出的面板与原版**一模一样，只换数据**。
 
 ## 安装方 Muse 怎么做
 
 1. 先读仓库根目录 `INSTALL.md`（严格安装协议）、`CONTRACT.md` 与 `SPEC.md`。
-2. 逐字复制本目录全部文件，结构、命名、类名、文案、数值一律不得改动；
-   禁止凭规格重新设计表单、分页、后端读取或样式。
-3. 只实现 `server/dataAdapter.ts` 的 `DataAdapter`，把示例数据换成
-   当前用户自己的数据通道；其余代码照抄。
-4. 对照 `assets/screenshots/` 三张示意图与文件清单逐项验收。
-5. 数据口径不得改：Balloon 内存、磁盘配额/实测区分、计数条目口径、
-   自动化分类与只读、待生效、手动检查更新，详见 SPEC.md。
+2. 把本目录全部文件逐字复制到新空间工程（结构、命名、文案、版式、
+   取数口径一律不得改动），禁止凭规格重新设计任何区块或控件。
+3. 数据接入点已在源码注释中标明：实时指标/技能连接器目录/空间详情由
+   `server/src/privileged.ts` 在安装者自己的主机上读取；全景快照由
+   安装者自己的 Muse 在用户点「刷新全景」时盘点并经 `saveSnapshot`
+   回写。不要写入作者的任何数据；`seed/example-snapshot.json` 只是
+   入参形状示例（参考项目两条公开条目可保留）。
+4. 依赖以 `package.json` 为准（`@hatch/space-sdk` 由 Muse 运行时
+   脚手架提供；`lucide-react` 0.469.0）。`space.json` 的 slug 可按
+   安装者环境调整，其余字段照抄。
+5. 对照 `assets/screenshots/` 九张示意图与 `CONTRACT.md` 逐页验收。
 
-## 文件结构
+## 文件结构（与实机一致）
 
-- `src/types.ts`：数据模型（指标、条目、自动化、更新状态）
-- `src/tokens.css`：与 `design/tokens.json` 一致的 CSS 变量
-- `src/styles.css`：玻璃拟态、两行顶部、粘性工具栏、指标卡、总览双栏/分区速览、列表、弹窗、开关、3D hover、断行与移动端
-- `src/App.tsx`：主组件（两行顶部、四卡、粘性工具栏、逐项列表、筛选、自动化分类、更新弹窗）
-- `src/components/OverviewPanels.tsx`：总览最近活动 | 需要关注双栏与分区速览
-- `src/components/`：分页、空状态、条目/自动化表单、详情弹窗、删除确认
-- `src/mockData.ts`：脱敏示例数据（占位值，非真实用户数据）
-- `src/updateCheck.ts`：版本比较、检查更新、忽略版本、升级指令
-- `server/schema.ts`：全部动作入参/出参契约与校验
-- `server/dataAdapter.ts`：数据接入接口，安装方唯一允许改动处
-- `server/actions.ts`：全部后端动作参考实现（指标、目录、快照、条目、自动化、更新）
+- `client/index.html`：入口（zh-CN、viewport 允许缩放、深浅色声明）
+- `client/src/App.tsx`：面板全部界面（约 4900 行：粘性玻璃顶栏、一行
+  摘要、四张指标卡常驻、七个分区、资源页、表单/详情/删除/更新弹窗）
+- `client/src/theme.css`：天青色 + 薄雾蓝令牌、玻璃拟态、深色模式、
+  触摸目标与移动端规则（数值见 `design/tokens.json`）
+- `client/src/Widget.tsx` + `client/src/widget-kit/`：小组件（独立入口，
+  与面板共用动作与计数口径）
+- `client/src/api.ts` / `main.tsx` / `spaceTarget.ts` / `globals.d.ts`
+- `client/build.mjs`、`client/tsconfig.json`、`tsconfig.base.json`、
+  `bunfig.toml`、`package.json`、`space.json`
+- `server/src/actions.ts`：26 个后端动作（指标、目录、空间、快照、
+  条目管理、自动化状态机、手动检查更新与升级确认）
+- `server/src/privileged.ts`：特权读取层（主机指标、技能/连接器目录、
+  空间详情；只读聚合计数与标题描述，永不读凭据）
+- `server/src/schema.ts`：数据表（条目、置顶、隐藏、覆盖、自动化、
+  开关同步、元信息）
+- `drizzle/`：四次迁移 SQL 与 journal
+- `seed/example-snapshot.json`：脱敏示例种子（入参形状演示）
 - `CONTRACT.md`：数据契约（快照格式、计数口径、状态枚举、状态机）
 
 ## 脱敏说明
 
-本目录不含任何真实用户数据、账号、凭据或出口 IP；示例数值均为占位。
+本目录不含任何真实用户数据、账号、凭据或出口 IP；示例数值均为占位并
+明确标注「示例」。更新源为公开模板仓库 LingJunAI/muse_manage（只读
+VERSION 与 CHANGELOG，不发送任何用户数据）。

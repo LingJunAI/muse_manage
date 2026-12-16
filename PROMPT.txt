@@ -1,1 +1,1 @@
-请拉取这个仓库 https://github.com/LingJunAI/muse_manage ，按 README 和 INSTALL.md 的严格安装协议，在我的 Muse 里安装「Muse 全景管理面板」空间：逐字复制 app/ 全部文件（结构、命名、样式、文案不得改动），只实现 dataAdapter 并填入我自己的资源数据，禁止凭规格重新设计；不要使用仓库作者的任何数据。装完对照 assets/screenshots 与 app/CONTRACT.md 逐项验收。
+请拉取这个仓库 https://github.com/LingJunAI/muse_manage ，按 README 和 INSTALL.md 的严格安装协议，在我的 Muse 里安装「Muse 全景管理面板」空间：app/ 是作者实机面板的完整源码移植，逐字复制全部文件（结构、命名、样式、文案、版式不得改动），只换成我自己的资源数据，禁止凭规格重新设计；不要使用仓库作者的任何数据，不要创建每日自动更新任务。装完对照 assets/screenshots 九张示意图与 app/CONTRACT.md 逐项验收。

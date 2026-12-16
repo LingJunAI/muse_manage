@@ -1,0 +1,278 @@
+/* 天青色 + 薄雾蓝主题令牌（实机 theme.css 脱敏移植 1.0.0，含深色模式）。
+   数值与 design/tokens.json 一致；安装时逐字复制。 */
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+:root {
+  color-scheme: light dark;
+  /* 天青色 (azure) + 薄雾蓝 (mist blue) */
+  --azure: #1a86c9;
+  --azure-deep: #0f5e8f;
+  --azure-soft: #d9eef9;
+  --mist: #a9c7de;
+  --mist-soft: #e6f0f7;
+  --bg: #eaf2f8;
+  --surface: #fbfdff;
+  --surface-alt: #dcebf5;
+  --text: #16324a;
+  --dim: #55708a;
+  --border: #bfd7e8;
+  --accent: #1479b8;
+  --on-accent: #ffffff;
+  --ink: #0d3552;
+  --amber: #a86a0d;
+  --teal: #1a9e8f;
+  --violet: #7a6fd0;
+  --grad-azure: linear-gradient(120deg, #1479b8 0%, #22a7c9 52%, #1a9e8f 100%);
+  --grad-mist: linear-gradient(135deg, #e6f0f7 0%, #d9eef9 55%, #e7e4f7 100%);
+  --grad-violet: linear-gradient(120deg, #5b7fd4 0%, #7a6fd0 100%);
+  --radius: 18px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --azure: #6fc3e7;
+    --azure-deep: #9fd6f2;
+    --azure-soft: #173d57;
+    --mist: #5f87a5;
+    --mist-soft: #16324a;
+    --bg: #0a1a29;
+    --surface: #11283d;
+    --surface-alt: #1a3852;
+    --text: #e6f2fa;
+    --dim: #9dbdd3;
+    --border: #28506f;
+    --accent: #6fc3e7;
+    --on-accent: #06283d;
+    --ink: #eaf6fd;
+    --amber: #e0a63f;
+    --teal: #3ec9b6;
+    --violet: #a79bf0;
+    --grad-azure: linear-gradient(120deg, #1479b8 0%, #1a9ec9 52%, #14957f 100%);
+    --grad-mist: linear-gradient(135deg, #16324a 0%, #173d57 55%, #2a2a52 100%);
+    --grad-violet: linear-gradient(120deg, #7d9fe8 0%, #a79bf0 100%);
+  }
+}
+
+.font-display {
+  font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+}
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Typography: balanced headings, pretty body wrap (no orphan last lines),
+   and long identifiers (repo names, paths) wrap instead of overflowing. */
+h1, h2, h3 {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+p, li {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+/* Dialog / sheet surface: frosted azure-mist glass with layered depth. */
+.sheet-glass {
+  border: 1px solid color-mix(in srgb, var(--border) 80%, white 20%);
+  background:
+    radial-gradient(420px 200px at 0% -40px, rgb(34 167 201 / 0.16), transparent 70%),
+    radial-gradient(380px 200px at 100% -30px, rgb(122 111 208 / 0.12), transparent 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.55), transparent 46%),
+    var(--surface);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 24px 60px -24px rgb(13 53 82 / 0.55),
+    0 8px 24px -12px rgb(15 94 143 / 0.4);
+}
+@media (prefers-color-scheme: dark) {
+  .sheet-glass {
+    border-color: var(--border);
+    background:
+      radial-gradient(420px 200px at 0% -40px, rgb(34 167 201 / 0.18), transparent 70%),
+      radial-gradient(380px 200px at 100% -30px, rgb(122 111 208 / 0.16), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 46%),
+      var(--surface);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 24px 60px -24px rgb(0 0 0 / 0.8);
+  }
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+  /* Touch devices: 44px targets; 16px inputs stop iOS focus zoom. */
+  @media (pointer: coarse) {
+    button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea {
+      min-height: 2.75rem;
+    }
+    input, select, textarea {
+      font-size: 16px;
+    }
+  }
+  button:focus-visible, a:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Numbers that update live shouldn't jitter as digits change width. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sticky tab bar scrolls sideways on narrow phones without a visible bar. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Graphical dashboard surfaces: mist-blue tiles with azure accents,
+   layered soft shadows and a top light edge for gentle depth. */
+.tile {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.35), transparent 42%),
+    var(--surface);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 1px 2px rgb(15 94 143 / 0.06),
+    0 10px 28px -18px rgb(15 94 143 / 0.45);
+}
+.tile-interactive {
+  transition:
+    border-color 180ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease;
+  will-change: transform;
+}
+.tile-interactive:hover {
+  border-color: var(--azure);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 3px 6px rgb(15 94 143 / 0.08),
+    0 18px 34px -18px rgb(15 94 143 / 0.6);
+}
+.tile-interactive:active {
+  transform: translateY(0) scale(0.995);
+}
+
+/* KPI cards: a restrained 3D tilt on precise pointers only, so touch
+   scrolling never fights the transform. */
+@media (hover: hover) and (pointer: fine) {
+  .kpi-tilt {
+    transform-style: preserve-3d;
+  }
+  .kpi-tilt:hover {
+    transform: perspective(900px) rotateX(1.4deg) rotateY(-1.4deg)
+      translateY(-3px);
+  }
+}
+
+/* Frosted-glass sticky navigation. */
+.glass-nav {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  box-shadow: 0 10px 30px -22px rgb(15 94 143 / 0.65);
+}
+
+/* Press feedback for buttons and chips. */
+.press {
+  transition:
+    transform 120ms ease,
+    opacity 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.press:active {
+  transform: scale(0.96);
+}
+
+/* Gauge depth: soft drop shadow under the ring. */
+.gauge-depth svg {
+  filter: drop-shadow(0 4px 8px rgb(20 121 184 / 0.35));
+}
+.icon-medallion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 14px;
+  background: var(--grad-mist);
+  color: var(--azure-deep);
+}
+.bg-grad-azure {
+  background-image: var(--grad-azure);
+}
+.bg-grad-mist {
+  background-image: var(--grad-mist);
+}
+.bg-grad-violet {
+  background-image: var(--grad-violet);
+}
+.mist-wash {
+  background:
+    radial-gradient(560px 320px at 12% -60px, rgb(34 167 201 / 0.2), transparent 68%),
+    radial-gradient(640px 360px at 92% -80px, rgb(122 111 208 / 0.16), transparent 70%),
+    radial-gradient(520px 300px at 55% 340px, rgb(26 158 143 / 0.08), transparent 70%),
+    linear-gradient(180deg, var(--mist-soft), transparent 300px);
+}
+::selection {
+  background: var(--mist);
+}
+
+@media (prefers-color-scheme: dark) {
+  .tile {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 42%),
+      var(--surface);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 1px 2px rgb(0 0 0 / 0.25),
+      0 12px 30px -18px rgb(0 0 0 / 0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

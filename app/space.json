@@ -1,0 +1,12 @@
+{
+  "description": "一个 Muse 全景管理面板，用于集中查看你可支配的资源状态：服务器计算与存储、工作区占用、空间、项目、目标、任务、记忆、文件、技能、连接器和自动化。",
+  "entry": "client/dist/index.html",
+  "name": "Muse 全景管理面板",
+  "runtime": "typescript",
+  "slug": "muse-quan-jing-guan-li-mian-ban",
+  "targets": [
+    "mobile",
+    "desktop",
+    "widget"
+  ]
+}
