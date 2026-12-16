@@ -77,7 +77,9 @@
    └─ 检查失败：静默，只记录时间；直连失败改走 Muse 代查回写
 有新版 ──► startUpgrade（记录 previousVersion，upgrading=true）
         ──► Muse 拉取仓库增量改造，保留用户数据
-        ──► confirmUpgrade（currentVersion=新版，upgrading=false）
+        ──► confirmUpgrade 成功（currentVersion=新版，upgrading=false）
+        └─► confirmUpgrade 失败 ok=false（保留旧版与 hasUpdate，upgrading=false，
+            error 写明原因并指引用户回主聊天发送更新指令，由主聊天完成升级）
 只读公开仓库，不发送任何用户数据。
 ```
 

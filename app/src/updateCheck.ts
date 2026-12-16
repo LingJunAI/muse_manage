@@ -79,5 +79,8 @@ export function buildUpgradeInstruction(state: UpdateState): string {
     `保留我的置顶、手动条目、自动化记录与隐藏/覆盖记录；`,
     `更新前记录旧版本号 ${state.currentVersion} 以便回滚，`,
     `完成后把面板版本号回写为新版并确认。不要使用仓库作者的任何数据。`,
+    `若你所在的会话无法直接改造或重建面板空间（例如后台任务会话），`,
+    `不要只回写失败就结束，也不要改版本号：请用 confirmUpgrade 回写 ok=false，`,
+    `error 写明原因，并明确提示用户回到主聊天发送「拉取 https://github.com/${UPDATE_REPO} 最新版，更新我的全景管理面板，保留我的数据」，由主聊天完成升级。`,
   ].join('');
 }

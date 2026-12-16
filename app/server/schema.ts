@@ -61,8 +61,8 @@ export type ConfirmAutomationInput = { id: string; enabled: boolean; nextRunAt?:
 // ── 手动检查更新 ────────────────────────────────────────────────
 export type ConfirmUpdateCheckInput = NonNullable<SaveSnapshotInput['updateCheck']>;
 export type IgnoreVersionInput = { version: string };
-/** 升级完成回写：currentVersion 改新版、upgrading 置 false 的唯一入口 */
-export type ConfirmUpgradeInput = { newVersion: string; previousVersion: string };
+/** 升级回写：成功时 currentVersion 改新版；失败（ok=false）时保留旧版、upgrading 置 false、error 写明原因与主聊天兜底指引。upgrading 置 false 的唯一入口。 */
+export type ConfirmUpgradeInput = { newVersion: string; previousVersion: string; ok?: boolean; error?: string };
 export type UpdateResult = ActionResult<{ update: UpdateState }>;
 
 // ── 校验（与前端表单校验一致，服务端必须再验一遍） ─────────

@@ -417,6 +417,9 @@ function UpdateDialog({ state, onClose, onCheck, onUpgrade, onIgnore }: {
             ? `有新版本 ${state.latestVersion}，可查看更新日志后一键升级。`
             : '已是最新版本。更新只在你点击「检查更新」时手动检查，不会自动更新。'}</span>
         </div>
+        {state.error && (
+          <p className="desc" role="alert">{state.error}</p>
+        )}
         {state.hasUpdate && state.changelogExcerpt && (
           <pre className="desc" style={{ whiteSpace: 'pre-wrap', font: 'var(--font-body)' }}>{state.changelogExcerpt}</pre>
         )}

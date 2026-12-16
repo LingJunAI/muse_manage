@@ -318,6 +318,17 @@ export function createActions(adapter: DataAdapter) {
 
     async confirmUpgrade(input: ConfirmUpgradeInput): Promise<UpdateResult> {
       const store = await load();
+      if (input.ok === false) {
+        // 升级失败回写（如后台任务会话无法改造面板）：保留旧版本号，
+        // 保留 hasUpdate 以便重试，error 必须带主聊天兜底指引，不得只写失败。
+        const update: UpdateState = {
+          ...store.update, upgrading: false,
+          error: input.error ?? '升级未完成：请回到主聊天发送「拉取 https://github.com/LingJunAI/muse_manage 最新版，更新我的全景管理面板，保留我的数据」，由主聊天完成升级。',
+        };
+        store.update = update;
+        await save(store);
+        return { ok: true, update };
+      }
       const update: UpdateState = {
         ...store.update, currentVersion: input.newVersion,
         previousVersion: input.previousVersion, hasUpdate: false,

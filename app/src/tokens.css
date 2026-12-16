@@ -51,4 +51,7 @@
   --transition-slow: 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
 
   --nav-height: 56px; --max-width: 1200px; --dialog-width: 520px;
+  --touch-target: 44px; --input-font-size: 16px;
+  --safe-top: env(safe-area-inset-top, 0px); --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px); --safe-left: env(safe-area-inset-left, 0px);
 }
