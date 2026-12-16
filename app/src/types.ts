@@ -35,7 +35,7 @@ export interface ResourceMetrics {
 
 export type ItemKind =
   | 'space' | 'project' | 'goal' | 'task' | 'memory' | 'file'
-  | 'skill' | 'connector' | 'automation' | 'device';
+  | 'skill' | 'connector' | 'automation' | 'device' | 'reference';
 
 export type ItemStatus =
   | 'active' | 'in_progress' | 'completed' | 'enabled' | 'disabled'
@@ -59,6 +59,8 @@ export interface PanelItem {
   /** 需要关注原因（待处理/异常/临近截止等）；有值时进入总览「需要关注」双栏 */
   attentionReason?: string;
   attentionLevel?: 'warn' | 'danger' | 'info';
+  url?: string; // 参考项目链接
+  hidden?: boolean; // 隐藏记录叠加后为 true，列表不展示、可恢复
 }
 
 export type SectionId = 'overview' | 'resources' | 'spaces' | 'memory' | 'capabilities' | 'automation' | 'all';
@@ -115,7 +117,7 @@ export interface PanelSnapshot {
     fileEntries: number; memoryEntries: number; // 条目口径，界面须标注
     skills: number; connectors: number; customSkills: number; customConnectors: number;
     automationsMine: number; automationsBuiltin: number; automationsSystem: number;
-    connectedServices: number; devices: number;
+    connectedServices: number; devices: number; referenceProjects: number;
   };
   items: PanelItem[];
   automations: Automation[];

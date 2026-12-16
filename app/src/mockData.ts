@@ -45,7 +45,7 @@ export const mockSnapshot: PanelSnapshot = {
     fileEntries: 2, memoryEntries: 2,
     skills: 57, connectors: 348, customSkills: 0, customConnectors: 0,
     automationsMine: 1, automationsBuiltin: 2, automationsSystem: 25,
-    connectedServices: 1, devices: 0,
+    connectedServices: 1, devices: 0, referenceProjects: 4,
   },
   items: [
     { id: 'space-1', kind: 'space', title: 'Muse 全景管理面板（示例）', description: '集中查看全部资源', status: 'active', section: 'spaces', meta: { 类型: '交互应用', 占用: '示例 180 MB' }, createdAt: '2026-01-01T08:00:00+08:00', updatedAt: '2026-01-01T09:00:00+08:00' },
@@ -54,6 +54,10 @@ export const mockSnapshot: PanelSnapshot = {
     { id: 'file-1', kind: 'file', title: '示例文件 template.zip', status: 'active', section: 'memory', updatedAt: '2026-01-01T08:20:00+08:00', attentionReason: '示例：文件较大，建议确认是否归档', attentionLevel: 'info' },
     { id: 'skill-1', kind: 'skill', title: '示例技能 shopping', description: '示例描述：购物比价', status: 'catalog', section: 'capabilities', updatedAt: '2026-01-01T08:10:00+08:00' },
     { id: 'conn-1', kind: 'connector', title: '示例连接器 GitHub', description: '示例描述：已连接', status: 'connected', section: 'capabilities', updatedAt: '2026-01-01T08:50:00+08:00' },
+    { id: 'ref-1', kind: 'reference', title: 'Atlas-Agents-Hub/muse-hub', description: '参考项目（种子条目）：面向 Muse 的工具集与空间模板', status: 'catalog', section: 'all', url: 'https://github.com/Atlas-Agents-Hub/muse-hub', meta: { 来源: 'GitHub' } },
+    { id: 'ref-2', kind: 'reference', title: 'Changan-Su/Forsion', description: '参考项目（种子条目）：接近的面板实现', status: 'catalog', section: 'all', url: 'https://github.com/Changan-Su/Forsion', meta: { 来源: 'GitHub' } },
+    { id: 'ref-3', kind: 'reference', title: 'FlowBoard', description: '参考项目（种子条目）：看板式管理界面', status: 'catalog', section: 'all', meta: { 来源: 'GitHub' } },
+    { id: 'ref-4', kind: 'reference', title: 'ClawBoard', description: '参考项目（种子条目）：看板式管理界面', status: 'catalog', section: 'all', meta: { 来源: 'GitHub' } },
   ],
   automations: [
     { id: 'auto-mine-1', name: '示例自动化：整理文件', description: '用户自建自动化示例', category: 'mine', enabled: true, scheduleLabel: '每天 09:03', nextRunAt: '2026-01-02T09:03:00+08:00' },
@@ -64,8 +68,8 @@ export const mockSnapshot: PanelSnapshot = {
 };
 
 export const mockUpdateState: UpdateState = {
-  currentVersion: '0.7.0',
-  latestVersion: '0.7.0',
+  currentVersion: '0.8.0',
+  latestVersion: '0.8.0',
   hasUpdate: false,
   changelogExcerpt: null,
   lastCheckedAt: '2026-01-01T09:00:00+08:00',

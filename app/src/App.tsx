@@ -6,7 +6,7 @@
  * 安装方 Muse：保留结构、命名与样式，把标注「数据接入点」处
  * 换成你自己的数据读取/写入；示例数据见 mockData.ts。
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import './styles.css';
 import type {
   Automation, AutomationDraft, DeleteScope, ItemDraft, PanelItem, PanelSnapshot,
@@ -19,17 +19,18 @@ import ItemDetailDialog, { STATUS_LABEL } from './components/ItemDetailDialog';
 import ItemFormDialog, { draftFromItem, emptyDraft } from './components/ItemFormDialog';
 import AutomationFormDialog, { emptyAutomationDraft } from './components/AutomationFormDialog';
 import OverviewPanels from './components/OverviewPanels';
+import { DistributionPanel, ReferenceProjects, ResourcesPanel, WidgetPreview } from './components/ExtraPanels';
 import { mockMetrics, mockSnapshot, mockUpdateState } from './mockData';
 import { buildUpgradeInstruction, checkForUpdate, ignoreVersion } from './updateCheck';
 
-const SECTIONS: { id: SectionId; label: string }[] = [
-  { id: 'overview', label: '总览' },
-  { id: 'resources', label: '资源' },
-  { id: 'spaces', label: '空间与项目' },
-  { id: 'memory', label: '记忆与文件' },
-  { id: 'capabilities', label: '能力中心' },
-  { id: 'automation', label: '自动化' },
-  { id: 'all', label: '全部' },
+const SECTIONS: { id: SectionId; label: string; short: string; icon: string }[] = [
+  { id: 'overview', label: '总览', short: '总览', icon: '◎' },
+  { id: 'resources', label: '资源', short: '资源', icon: '🖥' },
+  { id: 'spaces', label: '空间与项目', short: '空间', icon: '▦' },
+  { id: 'memory', label: '记忆与文件', short: '记忆', icon: '🧠' },
+  { id: 'capabilities', label: '能力中心', short: '能力', icon: '✦' },
+  { id: 'automation', label: '自动化', short: '自动', icon: '◷' },
+  { id: 'all', label: '全部', short: '全部', icon: '☰' },
 ];
 
 const fmtGB = (bytes: number) => `${(bytes / 1024 ** 3).toFixed(2)} GB`;
@@ -38,7 +39,9 @@ const fmtMB = (bytes: number) => `${Math.round(bytes / 1024 ** 2)} MB`;
 export default function App() {
   // 数据接入点 1：初始数据。真实实现从面板存储读取 snapshot/metrics/updateState。
   const [snapshot, setSnapshot] = useState<PanelSnapshot>(mockSnapshot);
-  const [metrics] = useState<ResourceMetrics>(mockMetrics);
+  const [metrics, setMetrics] = useState<ResourceMetrics>(mockMetrics);
+  // 实时指标每 10 秒刷新（数据接入点：真实实现重新读取 metrics）
+  useEffect(() => { const t = setInterval(() => setMetrics((m) => ({ ...m, sampledAt: new Date().toISOString() })), 10000); return () => clearInterval(t); }, []);
   const [update, setUpdate] = useState<UpdateState>(mockUpdateState);
   const [section, setSection] = useState<SectionId>('overview');
   const [query, setQuery] = useState('');
@@ -51,12 +54,15 @@ export default function App() {
   const [automationForm, setAutomationForm] = useState<{ draft: AutomationDraft; editingId: string | null } | null>(null);
   const [deleteAutomation, setDeleteAutomation] = useState<Automation | null>(null);
 
-  const visibleItems = useMemo(() => snapshot.items.filter((it) =>
+  const visibleItems = useMemo(() => snapshot.items.filter((it) => !it.hidden &&
     (section === 'all' || section === 'overview' || it.section === section)
     && (statusFilter === 'all' || it.status === statusFilter)
     && (query === '' || `${it.title} ${it.description ?? ''}`.includes(query)),
   ), [snapshot, section, statusFilter, query]);
 
+  const sectionCount = (id: SectionId): number => id === 'automation' ? snapshot.automations.length
+    : id === 'overview' || id === 'resources' ? snapshot.items.filter((i) => !i.hidden).length
+    : snapshot.items.filter((i) => !i.hidden && (id === 'all' || i.section === id)).length;
   // 数据接入点 2：检查更新。直连失败时改走「请 Muse 代查并回写」通道。
   const onCheckUpdate = async () => setUpdate(await checkForUpdate(update, fetch));
   // 数据接入点 3：立即更新。把指令交给用户自己的 Muse 执行，确认后回写版本号。
@@ -87,6 +93,10 @@ export default function App() {
   };
   const onTogglePin = (item: PanelItem) =>
     applyItems(snapshot.items.map((it) => it.id === item.id ? { ...it, pinned: !it.pinned } : it));
+  const onHideItem = (item: PanelItem) => applyItems(snapshot.items.map((it) => it.id === item.id ? { ...it, hidden: true } : it));
+  const onRestoreHidden = () => applyItems(snapshot.items.map((it) => ({ ...it, hidden: false })));
+  const onToggleComplete = (item: PanelItem) => applyItems(snapshot.items.map((it) => it.id === item.id
+    ? { ...it, status: it.status === 'completed' ? 'in_progress' : 'completed' } : it));
   const onDeleteItem = (item: PanelItem, _scope: DeleteScope) => {
     applyItems(snapshot.items.filter((it) => it.id !== item.id));
     setDeleteTarget(null); setDetailItem(null);
@@ -153,7 +163,11 @@ export default function App() {
           <nav className="nav-tabs" aria-label="分区">
             {SECTIONS.map((s) => (
               <button key={s.id} className={`nav-tab${section === s.id ? ' active' : ''}`}
-                onClick={() => switchSection(s.id)}>{s.label}</button>
+                onClick={() => switchSection(s.id)}>
+                <span className="nav-icon" aria-hidden>{s.icon}</span>
+                <span className="nav-label">{s.label}</span><span className="nav-short">{s.short}</span>
+                <span className="nav-badge">{sectionCount(s.id)}</span>
+              </button>
             ))}
           </nav>
           <input className="nav-search" placeholder="搜索空间、项目、技能、连接器…"
@@ -161,8 +175,14 @@ export default function App() {
         </div>
 
         {section === 'overview' && !query && (
-          <OverviewPanels snapshot={snapshot} onOpenItem={setDetailItem} onJump={switchSection} />
+          <>
+            <OverviewPanels snapshot={snapshot} onOpenItem={setDetailItem} onJump={switchSection} />
+            <DistributionPanel items={snapshot.items} onPickStatus={(st) => { setSection('all'); setStatusFilter(st); setPage(1); }} />
+            <ReferenceProjects items={snapshot.items} onOpen={setDetailItem} />
+            <WidgetPreview snapshot={snapshot} metrics={metrics} onJump={switchSection} />
+          </>
         )}
+        {section === 'resources' && !query && <ResourcesPanel metrics={metrics} snapshot={snapshot} />}
 
         {section === 'overview' && !query ? null : section === 'automation'
           ? <AutomationSection automations={snapshot.automations} onToggle={onToggleAutomation}
@@ -182,6 +202,14 @@ export default function App() {
                 <button className="btn btn-primary"
                   onClick={() => setItemForm({ draft: emptyDraft(), editingId: null })}>＋ 添加</button>
               </div>
+              {section === 'all' && !query && <>
+                <DistributionPanel items={snapshot.items} onPickStatus={(st) => { setStatusFilter(st); setPage(1); }} />
+                <ReferenceProjects items={snapshot.items} onOpen={setDetailItem} />
+              </>}
+              {snapshot.items.some((i) => i.hidden) && (
+                <button className="btn btn-ghost" onClick={onRestoreHidden}>
+                  恢复已隐藏（{snapshot.items.filter((i) => i.hidden).length}）</button>
+              )}
               <StatusFilters items={visibleItems} value={statusFilter}
                 onChange={(v) => { setStatusFilter(v); setPage(1); }} />
               {visibleItems.length === 0
@@ -192,8 +220,8 @@ export default function App() {
                   <>
                     <div className="list-grid">
                       {paginate(visibleItems, page).map((it) => (
-                        <ItemCard key={it.id} item={it} onOpen={setDetailItem}
-                          onTogglePin={onTogglePin} onDelete={setDeleteTarget} />
+                        <ItemCard key={it.id} item={it} onOpen={setDetailItem} onTogglePin={onTogglePin}
+                          onDelete={setDeleteTarget} onHide={onHideItem} onToggleComplete={onToggleComplete} />
                       ))}
                     </div>
                     <Pagination page={page} total={visibleItems.length} onChange={setPage} />
@@ -246,7 +274,7 @@ function KpiCards({ snapshot, metrics, onFilterAutomation }: {
   return (
     <section className="kpi-grid">
       <div className="card">
-        <h3>计算与存储 <span className="chip ok">运行中</span></h3>
+        <h3><span className="kpi-title"><span className="item-icon kpi-icon" aria-hidden>🖥</span>计算与存储</span> <span className="chip ok">运行中</span></h3>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginTop: 12 }}>
           <div className="ring" style={{ '--pct': mem.usedPercentOfEffective } as React.CSSProperties}>
             <div>{mem.usedPercentOfEffective}%</div>
@@ -258,6 +286,7 @@ function KpiCards({ snapshot, metrics, onFilterAutomation }: {
               {fmtGB(mem.effectiveTotalBytes - mem.availableBytes)} / 有效 {fmtGB(mem.effectiveTotalBytes)}
               · Balloon 预留 {fmtGB(mem.balloonReservedBytes)}
             </div>
+            <div className="bar" style={{ marginTop: 8 }}><i style={{ width: `${mem.usedPercentOfEffective}%` }} /></div>
             <div className="metric-sub">
               磁盘可用（快照实测）{metrics.disk.measuredHomeVolume ? fmtGB(metrics.disk.measuredHomeVolume.availableBytes) : '暂无数据'}
               · 工作区（{metrics.disk.workspaceScopeLabel}）{fmtMB(metrics.disk.workspaceBytes)}
@@ -267,26 +296,37 @@ function KpiCards({ snapshot, metrics, onFilterAutomation }: {
       </div>
 
       <div className="card">
-        <h3>内容与项目 <span className="chip">{c.trackedProjects} 项进行中</span></h3>
+        <h3><span className="kpi-title"><span className="item-icon kpi-icon" aria-hidden>▦</span>内容与项目</span> <span className="chip">{c.trackedProjects} 项进行中</span></h3>
         <div className="metric">{c.spaces + c.trackedProjects + c.userGoals + c.tasks + c.fileEntries + c.memoryEntries}
           <span className="metric-sub"> 条记录（条目口径）</span></div>
+        <div className="segment-bar" style={{ marginTop: 10 }} aria-label="内容分类构成">
+          <i style={{ flex: Math.max(1, c.spaces + c.trackedProjects), background: '#38BDF8' }} />
+          <i style={{ flex: Math.max(1, c.memoryEntries), background: '#2DD4BF' }} />
+          <i style={{ flex: Math.max(1, c.fileEntries), background: '#A78BFA' }} />
+          <i style={{ flex: Math.max(1, c.tasks + c.userGoals), background: '#FBBF24' }} />
+        </div>
         <div className="metric-sub">
           空间 {c.spaces} · 跟踪项 {c.trackedProjects} · 用户目标 {c.userGoals} · 任务 {c.tasks}
-          · 文件条目 {c.fileEntries} · 记忆条目 {c.memoryEntries}
+          · 文件条目 {c.fileEntries} · 记忆条目 {c.memoryEntries} · 参考项目 {c.referenceProjects}
         </div>
       </div>
 
       <div className="card">
-        <h3>能力中心 <span className="chip ok">已连接 {c.connectedServices}</span></h3>
+        <h3><span className="kpi-title"><span className="item-icon kpi-icon" aria-hidden>✦</span>能力中心</span> <span className="chip ok">已连接 {c.connectedServices}</span></h3>
         <div style={{ display: 'flex', gap: 24 }}>
           <div><div className="metric">{c.skills}</div><div className="metric-sub">个技能</div></div>
           <div><div className="metric">{c.connectors}</div><div className="metric-sub">个连接器</div></div>
         </div>
-        <div className="metric-sub">自定义技能 {c.customSkills} · 自定义连接器 {c.customConnectors}</div>
+        <div className="segment-bar" style={{ marginTop: 10 }} aria-label="能力分类构成">
+          <i style={{ flex: Math.max(1, c.skills), background: '#38BDF8' }} />
+          <i style={{ flex: Math.max(1, c.connectors), background: '#A5C8E8' }} />
+          <i style={{ flex: Math.max(1, c.connectedServices), background: '#2DD4BF' }} />
+        </div>
+        <div className="metric-sub">技能 {c.skills} · 连接器 {c.connectors} · 已连接 {c.connectedServices} · 自定义技能 {c.customSkills} · 自定义连接器 {c.customConnectors}</div>
       </div>
 
       <div className="card">
-        <h3>自动化 <span className="chip">{autoTotal} 个运行中</span></h3>
+        <h3><span className="kpi-title"><span className="item-icon kpi-icon" aria-hidden>◷</span>自动化</span> <span className="chip">{autoTotal} 个运行中</span></h3>
         <div className="metric">{c.automationsMine}<span className="metric-sub"> 个我的自动化</span></div>
         {/* 可点击筛选行，不是假开关 */}
         <button className="filter-row" onClick={() => onFilterAutomation(true)}>
@@ -295,7 +335,12 @@ function KpiCards({ snapshot, metrics, onFilterAutomation }: {
         <button className="filter-row off" onClick={() => onFilterAutomation(false)}>
           <span className="dot" />已停用<span className="count">0</span>
         </button>
-        <div className="metric-sub">内置 {c.automationsBuiltin} · 系统 {c.automationsSystem}（共 {autoTotal} 个）</div>
+        <div className="segment-bar" style={{ marginTop: 10 }} aria-label="自动化分类构成">
+          <i style={{ flex: Math.max(1, c.automationsMine), background: '#38BDF8' }} />
+          <i style={{ flex: Math.max(1, c.automationsBuiltin), background: '#A78BFA' }} />
+          <i style={{ flex: Math.max(1, c.automationsSystem), background: '#A5C8E8' }} />
+        </div>
+        <div className="metric-sub">我的 {c.automationsMine} · 内置 {c.automationsBuiltin} · 系统 {c.automationsSystem}（共 {autoTotal} 个）</div>
       </div>
     </section>
   );
@@ -320,13 +365,18 @@ function StatusFilters({ items, value, onChange }: {
   );
 }
 
-function ItemCard({ item, onOpen, onTogglePin, onDelete }: {
+const KIND_ICON: Record<string, string> = {
+  space: '▦', project: '◆', goal: '🎯', task: '✓', memory: '🧠', file: '🗂',
+  skill: '✦', connector: '🔌', automation: '◷', device: '📱', reference: '🔗',
+};
+function ItemCard({ item, onOpen, onTogglePin, onDelete, onHide, onToggleComplete }: {
   item: PanelItem; onOpen: (it: PanelItem) => void;
   onTogglePin: (it: PanelItem) => void; onDelete: (it: PanelItem) => void;
+  onHide: (it: PanelItem) => void; onToggleComplete: (it: PanelItem) => void;
 }) {
   return (
-    <article className="card item-card" onClick={() => onOpen(item)}>
-      <div className="item-icon" aria-hidden>{item.kind === 'memory' ? '🧠' : item.kind === 'space' ? '▦' : '✦'}</div>
+    <article className="card item-card compact-row" onClick={() => onOpen(item)}>
+      <div className="item-icon" aria-hidden>{KIND_ICON[item.kind] ?? '✦'}</div>
       <div className="item-main">
         <div className="item-title">{item.title}
           <span className="chip">{STATUS_LABEL[item.status] ?? item.status}</span></div>
@@ -339,6 +389,11 @@ function ItemCard({ item, onOpen, onTogglePin, onDelete }: {
       <div className="item-actions" onClick={(e) => e.stopPropagation()}>
         <button className="icon-btn" title="置顶" onClick={() => onTogglePin(item)}>
           {item.pinned ? '取消置顶' : '置顶'}</button>
+        {(item.kind === 'goal' || item.kind === 'task' || item.kind === 'project') && (
+          <button className="icon-btn" onClick={() => onToggleComplete(item)}>
+            {item.status === 'completed' ? '标记进行中' : '标记完成'}</button>
+        )}
+        <button className="icon-btn" onClick={() => onHide(item)}>隐藏</button>
         <button className="icon-btn danger" onClick={() => onDelete(item)}>删除</button>
       </div>
     </article>
@@ -390,10 +445,12 @@ function AutomationSection({ automations, onToggle, onCreate, onEdit, onDelete }
 }
 
 function AutomationCard({ automation: a, onToggle, onEdit, onDelete }: {
+  // 系统成组项可展开逐项查看（groupLabel/groupId）
   automation: Automation; onToggle: (a: Automation, enabled: boolean) => void;
   onEdit: (a: Automation) => void; onDelete: (a: Automation) => void;
 }) {
   const readOnly = a.category !== 'mine';
+  const [expanded, setExpanded] = useState(false);
   return (
     <article className="card item-card">
       <div className="item-icon" aria-hidden>◷</div>
@@ -403,8 +460,17 @@ function AutomationCard({ automation: a, onToggle, onEdit, onDelete }: {
         </div>
         <p className="item-desc desc">{a.description}</p>
         <div className="item-meta">自动化 · {a.scheduleLabel} · 定时任务
+          {a.nextRunAt && <> · 下次运行 {a.nextRunAt.slice(5, 16).replace('T', ' ')}</>}
           {readOnly && <span className="readonly-tag"> · 🔒 系统托管 · 只读</span>}
         </div>
+        {a.groupLabel && (
+          <>
+            <button className="icon-btn" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+              {expanded ? '收起明细' : `展开逐项查看（${a.groupLabel}）`}</button>
+            {expanded && <div className="group-detail metric-sub">
+              {a.groupLabel}：成组系统任务逐项列出（示例），每项只读、不可操作。</div>}
+          </>
+        )}
       </div>
       {!readOnly && (
         <div className="item-actions">
