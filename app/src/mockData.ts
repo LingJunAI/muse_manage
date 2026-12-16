@@ -60,8 +60,8 @@ export const mockSnapshot: PanelSnapshot = {
 };
 
 export const mockUpdateState: UpdateState = {
-  currentVersion: '0.4.0',
-  latestVersion: '0.4.0',
+  currentVersion: '0.5.0',
+  latestVersion: '0.5.0',
   hasUpdate: false,
   changelogExcerpt: null,
   lastCheckedAt: '2026-01-01T09:00:00+08:00',

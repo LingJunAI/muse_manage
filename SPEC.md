@@ -40,10 +40,11 @@
 - 不放假开关：KPI 卡的已启用/已停用做成可点击筛选；用户自动化开关真实可操作；内置/系统自动化标「系统托管·只读」并禁用开关样式
 - CPU 标注负载（非利用率），不得用负载推算每核百分比
 
-## 参考实现与设计令牌
+## 全栈通用源码与契约
 
-- 界面复刻以 `app/` 参考源码为准（结构、命名、样式），数值以 `design/tokens.json` 为准（色值、渐变、圆角、间距、字号行高、阴影、3D 参数），不要凭感觉改色或改间距。
-- 版式验收对照 `assets/screenshots/`：overview.svg、automation.svg、update-dialog.svg。
+- 本面板以通用源码分发：逐字复制 `app/` 全部文件（前端组件、样式、后端动作、数据契约），只实现 `app/server/dataAdapter.ts` 并填入安装者自己的数据，禁止凭规格重新设计；成品与原版一模一样、只换数据。
+- 数据口径、状态枚举、计数、状态机以 `app/CONTRACT.md` 为准，动作契约以 `app/server/schema.ts` 为准，数值以 `design/tokens.json` 为准。
+- 版式验收对照 `assets/screenshots/`：overview.svg、automation.svg、update-dialog.svg，并按 INSTALL.md 文件清单逐项核对。
 
 ## UI 风格
 

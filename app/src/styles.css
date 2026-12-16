@@ -183,3 +183,54 @@ p, .desc { text-wrap: pretty; } /* 避免孤字断行 */
   * { transition: none !important; }
   .card:hover { transform: none; }
 }
+
+/* ── 表单（添加/编辑条目、自动化创建共用） ─────────── */
+.form { display: grid; gap: var(--space-md); }
+.form-field { display: grid; gap: var(--space-xs); }
+.form-field > span { font: var(--font-small); color: var(--text-secondary); }
+.form-field input, .form-field select, .form-field textarea {
+  width: 100%; padding: 9px 14px; border: 1px solid var(--border-card);
+  border-radius: var(--radius-small); background: var(--bg-card-solid);
+  font: var(--font-body); color: var(--text-primary); outline: none;
+  transition: border-color var(--transition);
+}
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--border-strong); }
+.form-field input:disabled, .form-field select:disabled { opacity: 0.55; }
+.form-error { color: var(--status-danger); font: var(--font-small); margin: 0; }
+.btn-ghost.danger { color: var(--status-danger); }
+
+/* ── 分页 ───────────────────────────────────────────── */
+.pagination {
+  display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;
+  justify-content: center; margin-top: var(--space-lg);
+}
+.page-btn {
+  min-width: 36px; padding: 7px 12px; border: 1px solid var(--border-card);
+  border-radius: var(--radius-button); background: var(--bg-card); cursor: pointer;
+  font: var(--font-body); color: var(--text-secondary); transition: all var(--transition);
+}
+.page-btn:hover:not(:disabled) { color: var(--azure-600); border-color: var(--border-strong); }
+.page-btn.active { background: var(--gradient-primary); color: var(--text-on-accent); border-color: transparent; font-weight: 600; }
+.page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.page-btn:active:not(:disabled) { transform: scale(var(--press-scale)); }
+.page-gap { color: var(--text-muted); }
+.page-info { font: var(--font-small); color: var(--text-muted); margin-left: var(--space-sm); }
+
+/* ── 空状态 ─────────────────────────────────────────── */
+.empty-state { display: grid; justify-items: center; gap: var(--space-sm); text-align: center; padding: var(--space-xl); }
+.empty-icon {
+  width: 48px; height: 48px; border-radius: var(--radius-tile);
+  display: grid; place-items: center; background: var(--gradient-mist); font-size: 22px;
+}
+.empty-hint { color: var(--text-secondary); margin: 0; max-width: 420px; }
+
+/* ── 详情弹窗字段行 ─────────────────────────────────── */
+.detail-rows { display: grid; gap: var(--space-sm); margin: 0; }
+.detail-row { display: grid; grid-template-columns: 96px 1fr; gap: var(--space-md); }
+.detail-row dt { font: var(--font-small); color: var(--text-muted); padding-top: 3px; }
+.detail-row dd { margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
+
+/* ── 列表工具行（分区标题 + 添加按钮） ──────────────── */
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.section-head .section-title { margin: var(--space-xl) 0 var(--space-md); }
+.item-card { cursor: pointer; }

@@ -7,8 +7,15 @@
 import { useMemo, useState } from 'react';
 import './styles.css';
 import type {
-  Automation, PanelItem, PanelSnapshot, ResourceMetrics, SectionId, UpdateState,
+  Automation, AutomationDraft, DeleteScope, ItemDraft, PanelItem, PanelSnapshot,
+  ResourceMetrics, SectionId, UpdateState,
 } from './types';
+import Pagination, { paginate } from './components/Pagination';
+import EmptyState from './components/EmptyState';
+import DeleteConfirmDialog from './components/DeleteConfirmDialog';
+import ItemDetailDialog, { STATUS_LABEL } from './components/ItemDetailDialog';
+import ItemFormDialog, { draftFromItem, emptyDraft } from './components/ItemFormDialog';
+import AutomationFormDialog, { emptyAutomationDraft } from './components/AutomationFormDialog';
 import { mockMetrics, mockSnapshot, mockUpdateState } from './mockData';
 import { buildUpgradeInstruction, checkForUpdate, ignoreVersion } from './updateCheck';
 
@@ -27,7 +34,7 @@ const fmtMB = (bytes: number) => `${Math.round(bytes / 1024 ** 2)} MB`;
 
 export default function App() {
   // 数据接入点 1：初始数据。真实实现从面板存储读取 snapshot/metrics/updateState。
-  const [snapshot] = useState<PanelSnapshot>(mockSnapshot);
+  const [snapshot, setSnapshot] = useState<PanelSnapshot>(mockSnapshot);
   const [metrics] = useState<ResourceMetrics>(mockMetrics);
   const [update, setUpdate] = useState<UpdateState>(mockUpdateState);
   const [section, setSection] = useState<SectionId>('overview');
@@ -35,6 +42,11 @@ export default function App() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [showUpdate, setShowUpdate] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<PanelItem | null>(null);
+  const [page, setPage] = useState(1);
+  const [detailItem, setDetailItem] = useState<PanelItem | null>(null);
+  const [itemForm, setItemForm] = useState<{ draft: ItemDraft; editingId: string | null } | null>(null);
+  const [automationForm, setAutomationForm] = useState<{ draft: AutomationDraft; editingId: string | null } | null>(null);
+  const [deleteAutomation, setDeleteAutomation] = useState<Automation | null>(null);
 
   const visibleItems = useMemo(() => snapshot.items.filter((it) =>
     (section === 'all' || section === 'overview' || it.section === section)
@@ -48,8 +60,56 @@ export default function App() {
   const onUpgradeNow = () => { /* spawnTask(buildUpgradeInstruction(update)) */ void buildUpgradeInstruction(update); };
   // 数据接入点 4：自动化启停。mine 落实到真实定时任务并回写；builtin/system 只读。
   const onToggleAutomation = (_a: Automation, _enabled: boolean) => { /* 落实后刷新 snapshot */ };
-  // 数据接入点 5：记忆删除。scope 区分仅面板移除 / 同时删除真实记忆。
-  const onDeleteMemory = (_item: PanelItem, _scope: 'panel_only' | 'real') => setDeleteTarget(null);
+  // 数据接入点 5：条目增删改/置顶/删除。真实实现调用 server/actions.ts 对应动作，
+  // 成功后用返回的 snapshot 刷新；删除 scope 区分仅面板移除 / 同时删除真实记忆。
+  const applyItems = (items: PanelItem[]) => setSnapshot((snap) => ({ ...snap, items }));
+  const onSubmitItem = (draft: ItemDraft) => {
+    const sectionOf = (kind: ItemDraft['kind']): SectionId =>
+      kind === 'memory' || kind === 'file' ? 'memory' : 'spaces';
+    if (itemForm?.editingId) {
+      applyItems(snapshot.items.map((it) => it.id === itemForm.editingId
+        ? { ...it, title: draft.title, description: draft.description || undefined,
+            status: draft.status, progressPercent: draft.progressPercent ?? undefined,
+            dueDate: draft.dueDate || undefined }
+        : it));
+    } else {
+      applyItems([...snapshot.items, {
+        id: `manual-${Date.now()}`, kind: draft.kind, title: draft.title,
+        description: draft.description || undefined, status: draft.status,
+        section: sectionOf(draft.kind),
+        progressPercent: draft.progressPercent ?? undefined, dueDate: draft.dueDate || undefined,
+      }]);
+    }
+    setItemForm(null);
+  };
+  const onTogglePin = (item: PanelItem) =>
+    applyItems(snapshot.items.map((it) => it.id === item.id ? { ...it, pinned: !it.pinned } : it));
+  const onDeleteItem = (item: PanelItem, _scope: DeleteScope) => {
+    applyItems(snapshot.items.filter((it) => it.id !== item.id));
+    setDeleteTarget(null); setDetailItem(null);
+  };
+  // 数据接入点 6：自动化创建/编辑/删除。新建先标待生效，落实确认后回写（见 CONTRACT.md）。
+  const onSubmitAutomation = (draft: AutomationDraft) => {
+    const scheduleLabel = draft.frequency === 'daily' ? `每天 ${draft.time}`
+      : draft.frequency === 'weekly' ? `每周 ${draft.time}` : `每 ${draft.intervalHours} 小时`;
+    setSnapshot((snap) => ({
+      ...snap,
+      automations: automationForm?.editingId
+        ? snap.automations.map((a) => a.id === automationForm.editingId
+            ? { ...a, name: draft.name, description: draft.instruction, scheduleLabel, pendingActivation: true }
+            : a)
+        : [...snap.automations, {
+            id: `auto-manual-${Date.now()}`, name: draft.name, description: draft.instruction,
+            category: 'mine' as const, enabled: draft.enabled, scheduleLabel, pendingActivation: true,
+          }],
+    }));
+    setAutomationForm(null);
+  };
+  const onDeleteAutomation = (a: Automation) => {
+    setSnapshot((snap) => ({ ...snap, automations: snap.automations.filter((x) => x.id !== a.id) }));
+    setDeleteAutomation(null);
+  };
+  const switchSection = (id: SectionId) => { setSection(id); setPage(1); setStatusFilter('all'); };
 
   return (
     <div>
@@ -58,11 +118,11 @@ export default function App() {
         <nav className="nav-tabs">
           {SECTIONS.map((s) => (
             <button key={s.id} className={`nav-tab${section === s.id ? ' active' : ''}`}
-              onClick={() => setSection(s.id)}>{s.label}</button>
+              onClick={() => switchSection(s.id)}>{s.label}</button>
           ))}
         </nav>
         <input className="nav-search" placeholder="搜索空间、项目、技能、连接器…"
-          value={query} onChange={(e) => setQuery(e.target.value)} />
+          value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} />
         <button className={`version-badge${update.hasUpdate ? ' has-update' : ''}`}
           onClick={() => setShowUpdate(true)}>
           {update.hasUpdate ? `有新版本 ${update.latestVersion}` : `v${update.currentVersion}`}
@@ -72,18 +132,43 @@ export default function App() {
       <main className="panel">
         <p className="summary">{snapshot.summary}</p>
         <KpiCards snapshot={snapshot} metrics={metrics}
-          onFilterAutomation={(enabled) => { setSection('automation'); setStatusFilter(enabled ? 'enabled' : 'disabled'); }} />
+          onFilterAutomation={(enabled) => { setSection('automation'); setStatusFilter(enabled ? 'enabled' : 'disabled'); setPage(1); }} />
 
         {section === 'automation'
-          ? <AutomationSection automations={snapshot.automations} onToggle={onToggleAutomation} />
+          ? <AutomationSection automations={snapshot.automations} onToggle={onToggleAutomation}
+              onCreate={() => setAutomationForm({ draft: emptyAutomationDraft(), editingId: null })}
+              onEdit={(a) => setAutomationForm({
+                draft: { ...emptyAutomationDraft(), name: a.name, instruction: a.description, enabled: a.enabled },
+                editingId: a.id,
+              })}
+              onDelete={setDeleteAutomation} />
           : (
             <>
-              <StatusFilters items={visibleItems} value={statusFilter} onChange={setStatusFilter} />
-              <div className="list-grid">
-                {visibleItems.map((it) => (
-                  <ItemCard key={it.id} item={it} onDelete={it.kind === 'memory' ? setDeleteTarget : undefined} />
-                ))}
+              <div className="section-head">
+                <h2 className="section-title">
+                  {SECTIONS.find((x) => x.id === section)?.label}
+                  <span className="count">{visibleItems.length} 条</span>
+                </h2>
+                <button className="btn btn-primary"
+                  onClick={() => setItemForm({ draft: emptyDraft(), editingId: null })}>＋ 添加</button>
               </div>
+              <StatusFilters items={visibleItems} value={statusFilter}
+                onChange={(v) => { setStatusFilter(v); setPage(1); }} />
+              {visibleItems.length === 0
+                ? <EmptyState title="这里还没有条目" hint="添加第一条，或换个搜索词 / 状态筛选看看。"
+                    actionLabel="添加条目"
+                    onAction={() => setItemForm({ draft: emptyDraft(), editingId: null })} />
+                : (
+                  <>
+                    <div className="list-grid">
+                      {paginate(visibleItems, page).map((it) => (
+                        <ItemCard key={it.id} item={it} onOpen={setDetailItem}
+                          onTogglePin={onTogglePin} onDelete={setDeleteTarget} />
+                      ))}
+                    </div>
+                    <Pagination page={page} total={visibleItems.length} onChange={setPage} />
+                  </>
+                )}
             </>
           )}
       </main>
@@ -95,8 +180,29 @@ export default function App() {
           onAutoUpgrade={(v) => setUpdate({ ...update, autoUpgrade: v })} />
       )}
       {deleteTarget && (
-        <DeleteMemoryDialog item={deleteTarget} onClose={() => setDeleteTarget(null)}
-          onConfirm={(scope) => onDeleteMemory(deleteTarget, scope)} />
+        <DeleteConfirmDialog item={deleteTarget} onClose={() => setDeleteTarget(null)}
+          onConfirm={(scope) => onDeleteItem(deleteTarget, scope)} />
+      )}
+      {detailItem && (
+        <ItemDetailDialog item={detailItem} onClose={() => setDetailItem(null)}
+          onEdit={(it) => { setDetailItem(null); setItemForm({ draft: draftFromItem(it), editingId: it.id }); }}
+          onTogglePin={(it) => { onTogglePin(it); setDetailItem({ ...it, pinned: !it.pinned }); }}
+          onDelete={(it) => { setDetailItem(null); setDeleteTarget(it); }} />
+      )}
+      {itemForm && (
+        <ItemFormDialog initial={itemForm.draft} editing={itemForm.editingId != null}
+          onClose={() => setItemForm(null)} onSubmit={onSubmitItem} />
+      )}
+      {automationForm && (
+        <AutomationFormDialog initial={automationForm.draft} editing={automationForm.editingId != null}
+          onClose={() => setAutomationForm(null)} onSubmit={onSubmitAutomation} />
+      )}
+      {deleteAutomation && (
+        <DeleteConfirmDialog
+          item={{ id: deleteAutomation.id, kind: 'automation', title: deleteAutomation.name,
+            status: 'enabled', section: 'automation' }}
+          onClose={() => setDeleteAutomation(null)}
+          onConfirm={() => onDeleteAutomation(deleteAutomation)} />
       )}
     </div>
   );
@@ -178,34 +284,41 @@ function StatusFilters({ items, value, onChange }: {
     <div className="status-filters">
       <button className={`chip${value === 'all' ? ' ok' : ''}`} onClick={() => onChange('all')}>全部状态</button>
       {counts.map(([status, n]) => (
-        <button key={status} className="chip" onClick={() => onChange(status)}>{status} {n}</button>
+        <button key={status} className={`chip${value === status ? ' ok' : ''}`}
+          onClick={() => onChange(status)}>{STATUS_LABEL[status] ?? status} {n}</button>
       ))}
     </div>
   );
 }
 
-function ItemCard({ item, onDelete }: { item: PanelItem; onDelete?: (it: PanelItem) => void }) {
+function ItemCard({ item, onOpen, onTogglePin, onDelete }: {
+  item: PanelItem; onOpen: (it: PanelItem) => void;
+  onTogglePin: (it: PanelItem) => void; onDelete: (it: PanelItem) => void;
+}) {
   return (
-    <article className="card item-card">
+    <article className="card item-card" onClick={() => onOpen(item)}>
       <div className="item-icon" aria-hidden>{item.kind === 'memory' ? '🧠' : item.kind === 'space' ? '▦' : '✦'}</div>
       <div className="item-main">
-        <div className="item-title">{item.title} <span className="chip">{item.status}</span></div>
+        <div className="item-title">{item.title}
+          <span className="chip">{STATUS_LABEL[item.status] ?? item.status}</span></div>
         {item.description && <p className="item-desc desc">{item.description}</p>}
         {item.meta && <div className="item-meta">{Object.entries(item.meta).map(([k, v]) => `${k} ${v}`).join(' · ')}</div>}
         {item.progressPercent != null && (
           <div className="bar" style={{ marginTop: 8 }}><i style={{ width: `${item.progressPercent}%` }} /></div>
         )}
       </div>
-      <div className="item-actions">
-        <button className="icon-btn" title="置顶">{item.pinned ? '取消置顶' : '置顶'}</button>
-        {onDelete && <button className="icon-btn danger" onClick={() => onDelete(item)}>删除</button>}
+      <div className="item-actions" onClick={(e) => e.stopPropagation()}>
+        <button className="icon-btn" title="置顶" onClick={() => onTogglePin(item)}>
+          {item.pinned ? '取消置顶' : '置顶'}</button>
+        <button className="icon-btn danger" onClick={() => onDelete(item)}>删除</button>
       </div>
     </article>
   );
 }
 
-function AutomationSection({ automations, onToggle }: {
+function AutomationSection({ automations, onToggle, onCreate, onEdit, onDelete }: {
   automations: Automation[]; onToggle: (a: Automation, enabled: boolean) => void;
+  onCreate: () => void; onEdit: (a: Automation) => void; onDelete: (a: Automation) => void;
 }) {
   const groups: { key: Automation['category']; title: string; note?: string }[] = [
     { key: 'mine', title: '我的自动化' },
@@ -214,15 +327,32 @@ function AutomationSection({ automations, onToggle }: {
   ];
   return (
     <section>
+      <div className="section-head">
+        <h2 className="section-title">自动化<span className="count">{automations.length} 条</span></h2>
+        <button className="btn btn-primary" onClick={onCreate}>＋ 新建自动化</button>
+      </div>
+      <p className="desc" style={{ color: 'var(--text-secondary)' }}>
+        在这里新建自动化：保存后先标「待生效」，Muse 会把它落实为真实定时任务并回写确认，之后状态变为已启用/已停用。
+      </p>
       {groups.map((g) => {
         const list = automations.filter((a) => a.category === g.key);
         return (
           <div key={g.key}>
             <h2 className="section-title">{g.title}<span className="count">{list.length} 条</span></h2>
             {g.note && <p className="desc" style={{ color: 'var(--text-secondary)' }}>{g.note}</p>}
-            <div className="list-grid">
-              {list.map((a) => <AutomationCard key={a.id} automation={a} onToggle={onToggle} />)}
-            </div>
+            {list.length === 0
+              ? (g.key === 'mine'
+                  ? <EmptyState title="还没有你创建的自动化" hint="点「新建自动化」，填名称、执行内容和频率即可。"
+                      actionLabel="新建自动化" onAction={onCreate} />
+                  : <EmptyState title="暂无此类自动化" />)
+              : (
+                <div className="list-grid">
+                  {list.map((a) => (
+                    <AutomationCard key={a.id} automation={a} onToggle={onToggle}
+                      onEdit={onEdit} onDelete={onDelete} />
+                  ))}
+                </div>
+              )}
           </div>
         );
       })}
@@ -230,8 +360,9 @@ function AutomationSection({ automations, onToggle }: {
   );
 }
 
-function AutomationCard({ automation: a, onToggle }: {
+function AutomationCard({ automation: a, onToggle, onEdit, onDelete }: {
   automation: Automation; onToggle: (a: Automation, enabled: boolean) => void;
+  onEdit: (a: Automation) => void; onDelete: (a: Automation) => void;
 }) {
   const readOnly = a.category !== 'mine';
   return (
@@ -246,6 +377,12 @@ function AutomationCard({ automation: a, onToggle }: {
           {readOnly && <span className="readonly-tag"> · 🔒 系统托管 · 只读</span>}
         </div>
       </div>
+      {!readOnly && (
+        <div className="item-actions">
+          <button className="icon-btn" onClick={() => onEdit(a)}>编辑</button>
+          <button className="icon-btn danger" onClick={() => onDelete(a)}>删除</button>
+        </div>
+      )}
       <label className={`switch${readOnly ? ' readonly' : ''}`} title={readOnly ? '系统托管，只读' : '启用/停用'}>
         <input type="checkbox" checked={a.enabled} disabled={readOnly}
           onChange={(e) => onToggle(a, e.target.checked)} />
@@ -308,26 +445,6 @@ function UpdateDialog({ state, onClose, onCheck, onUpgrade, onIgnore, onAutoUpgr
         </div>
 
         <p className="footnote desc">更新源是公开模板仓库 LingJunAI/muse_manage，只读取版本号与更新日志，不发送任何用户数据。</p>
-      </div>
-    </div>
-  );
-}
-
-function DeleteMemoryDialog({ item, onClose, onConfirm }: {
-  item: PanelItem; onClose: () => void; onConfirm: (scope: 'panel_only' | 'real') => void;
-}) {
-  return (
-    <div className="dialog-backdrop" onClick={onClose}>
-      <div className="dialog" role="dialog" aria-label="删除记忆" onClick={(e) => e.stopPropagation()}>
-        <div className="dialog-head"><h2>删除这条记忆？</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="关闭">✕</button></div>
-        <p className="desc">「{item.title}」请选择删除范围，两种方式作用不同：</p>
-        <div className="dialog-actions" style={{ marginTop: 16 }}>
-          <button className="btn btn-ghost" onClick={() => onConfirm('panel_only')}>仅从面板移除</button>
-          <button className="btn btn-primary" onClick={() => onConfirm('real')}>同时删除真实记忆</button>
-          <button className="btn btn-link" onClick={onClose}>取消</button>
-        </div>
-        <p className="footnote desc">仅从面板移除不会删除 Muse 的真实记忆；同时删除将真正忘记这条内容。</p>
       </div>
     </div>
   );

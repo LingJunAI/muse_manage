@@ -116,3 +116,16 @@ export interface PanelSnapshot {
   items: PanelItem[];
   automations: Automation[];
 }
+
+/** 删除范围：记忆条目必须二选一；其他条目固定 panel_only。见 CONTRACT.md。 */
+export type DeleteScope = 'panel_only' | 'real';
+
+/** 添加/编辑条目表单草稿。字段与表单控件一一对应，不得增删。 */
+export interface ItemDraft {
+  kind: 'project' | 'goal' | 'task' | 'memory' | 'file';
+  title: string;
+  description: string;
+  status: 'in_progress' | 'completed' | 'active';
+  progressPercent: number | null; // 0-100，仅 goal/task 显示
+  dueDate: string;                // YYYY-MM-DD，可为空串
+}
