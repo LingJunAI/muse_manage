@@ -43,7 +43,9 @@ export interface DataAdapter {
   /**
    * 盘点当前用户全部资源并生成快照条目：空间、项目（跟踪项）、用户目标、
    * 任务、记忆条目、文件条目、自动化（分 mine/builtin/system）、设备。
-   * 计数口径见 CONTRACT.md：占位不计数、条目口径标注、摘要现算。
+   * 计数口径见 CONTRACT.md：占位不计数、条目口径标注、两行摘要现算。
+   * 条目须填 updatedAt（总览「最近活动」排序）；待处理/异常条目填
+   * attentionReason/attentionLevel（总览「需要关注」），无异常不得编造。
    */
   inventory(): Promise<PanelSnapshot>;
 

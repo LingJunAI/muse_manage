@@ -1,6 +1,8 @@
 /**
  * Muse 全景管理面板 · 参考实现（脱敏）
- * 结构：导航置顶 → 中间四张指标卡 → 下方逐项列表。
+ * 结构（与作者面板一致，不得简化）：两行顶部（标题/版本/快照时间/刷新/添加
+ * + 两行摘要）→ 四张指标卡 → 粘性工具栏（标签+搜索）→ 总览双栏
+ * （最近活动 | 需要关注）+ 分区速览；其他分区为逐项列表。
  * 安装方 Muse：保留结构、命名与样式，把标注「数据接入点」处
  * 换成你自己的数据读取/写入；示例数据见 mockData.ts。
  */
@@ -16,6 +18,7 @@ import DeleteConfirmDialog from './components/DeleteConfirmDialog';
 import ItemDetailDialog, { STATUS_LABEL } from './components/ItemDetailDialog';
 import ItemFormDialog, { draftFromItem, emptyDraft } from './components/ItemFormDialog';
 import AutomationFormDialog, { emptyAutomationDraft } from './components/AutomationFormDialog';
+import OverviewPanels from './components/OverviewPanels';
 import { mockMetrics, mockSnapshot, mockUpdateState } from './mockData';
 import { buildUpgradeInstruction, checkForUpdate, ignoreVersion } from './updateCheck';
 
@@ -110,31 +113,58 @@ export default function App() {
     setDeleteAutomation(null);
   };
   const switchSection = (id: SectionId) => { setSection(id); setPage(1); setStatusFilter('all'); };
+  // 数据接入点 7：手动刷新。重新盘点全景数据并实测磁盘/工作区后刷新 snapshot/metrics。
+  const onRefresh = () => setSnapshot((snap) => ({ ...snap, snapshotAt: new Date().toISOString() }));
 
   return (
     <div>
-      <header className="nav">
-        <div className="nav-title">我的资源</div>
-        <nav className="nav-tabs">
-          {SECTIONS.map((s) => (
-            <button key={s.id} className={`nav-tab${section === s.id ? ' active' : ''}`}
-              onClick={() => switchSection(s.id)}>{s.label}</button>
+      {/* 两行顶部：第一行标题/版本徽标/快照时间/刷新/添加，第二行两行摘要 */}
+      <header className="topbar">
+        <div className="topbar-row">
+          <div className="nav-title">我的资源</div>
+          <button className={`version-badge${update.hasUpdate ? ' has-update' : ''}`}
+            onClick={() => setShowUpdate(true)}>
+            {update.hasUpdate ? `有新版本 ${update.latestVersion}` : `v${update.currentVersion}`}
+          </button>
+          <span className="snapshot-time">全景快照更新于 {snapshot.snapshotAt.slice(5, 16).replace('T', ' ')}</span>
+          <span className="topbar-actions">
+            <button className="btn btn-ghost topbar-btn" onClick={onRefresh} aria-label="刷新">
+              ⟳<span className="btn-label"> 刷新</span></button>
+            <button className="btn btn-primary topbar-btn"
+              onClick={() => setItemForm({ draft: emptyDraft(), editingId: null })} aria-label="添加">
+              ＋<span className="btn-label"> 添加</span></button>
+          </span>
+        </div>
+        <div className="summary-lines">
+          {(snapshot.summaryLines ?? [snapshot.summary]).map((line) => (
+            <p key={line} className="summary">{line}</p>
           ))}
-        </nav>
-        <input className="nav-search" placeholder="搜索空间、项目、技能、连接器…"
-          value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} />
-        <button className={`version-badge${update.hasUpdate ? ' has-update' : ''}`}
-          onClick={() => setShowUpdate(true)}>
-          {update.hasUpdate ? `有新版本 ${update.latestVersion}` : `v${update.currentVersion}`}
-        </button>
+        </div>
       </header>
 
       <main className="panel">
-        <p className="summary">{snapshot.summary}</p>
-        <KpiCards snapshot={snapshot} metrics={metrics}
-          onFilterAutomation={(enabled) => { setSection('automation'); setStatusFilter(enabled ? 'enabled' : 'disabled'); setPage(1); }} />
+        {section === 'overview' && !query && (
+          <KpiCards snapshot={snapshot} metrics={metrics}
+            onFilterAutomation={(enabled) => { setSection('automation'); setStatusFilter(enabled ? 'enabled' : 'disabled'); setPage(1); }} />
+        )}
 
-        {section === 'automation'
+        {/* 粘性工具栏：标签页 + 搜索 */}
+        <div className="toolbar">
+          <nav className="nav-tabs" aria-label="分区">
+            {SECTIONS.map((s) => (
+              <button key={s.id} className={`nav-tab${section === s.id ? ' active' : ''}`}
+                onClick={() => switchSection(s.id)}>{s.label}</button>
+            ))}
+          </nav>
+          <input className="nav-search" placeholder="搜索空间、项目、技能、连接器…"
+            value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} />
+        </div>
+
+        {section === 'overview' && !query && (
+          <OverviewPanels snapshot={snapshot} onOpenItem={setDetailItem} onJump={switchSection} />
+        )}
+
+        {section === 'overview' && !query ? null : section === 'automation'
           ? <AutomationSection automations={snapshot.automations} onToggle={onToggleAutomation}
               onCreate={() => setAutomationForm({ draft: emptyAutomationDraft(), editingId: null })}
               onEdit={(a) => setAutomationForm({

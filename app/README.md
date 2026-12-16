@@ -27,8 +27,9 @@
 
 - `src/types.ts`：数据模型（指标、条目、自动化、更新状态）
 - `src/tokens.css`：与 `design/tokens.json` 一致的 CSS 变量
-- `src/styles.css`：玻璃拟态、导航置顶、指标卡、列表、弹窗、开关、3D hover、断行与移动端
-- `src/App.tsx`：主组件（导航、四卡、逐项列表、筛选、自动化分类、更新弹窗）
+- `src/styles.css`：玻璃拟态、两行顶部、粘性工具栏、指标卡、总览双栏/分区速览、列表、弹窗、开关、3D hover、断行与移动端
+- `src/App.tsx`：主组件（两行顶部、四卡、粘性工具栏、逐项列表、筛选、自动化分类、更新弹窗）
+- `src/components/OverviewPanels.tsx`：总览最近活动 | 需要关注双栏与分区速览
 - `src/components/`：分页、空状态、条目/自动化表单、详情弹窗、删除确认
 - `src/mockData.ts`：脱敏示例数据（占位值，非真实用户数据）
 - `src/updateCheck.ts`：版本比较、检查更新、忽略版本、升级指令

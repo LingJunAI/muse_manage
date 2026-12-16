@@ -56,6 +56,9 @@ export interface PanelItem {
   meta?: Record<string, string>;
   progressPercent?: number; // 目标/任务
   dueDate?: string;
+  /** 需要关注原因（待处理/异常/临近截止等）；有值时进入总览「需要关注」双栏 */
+  attentionReason?: string;
+  attentionLevel?: 'warn' | 'danger' | 'info';
 }
 
 export type SectionId = 'overview' | 'resources' | 'spaces' | 'memory' | 'capabilities' | 'automation' | 'all';
@@ -105,6 +108,8 @@ export interface UpdateState {
 export interface PanelSnapshot {
   snapshotAt: string; // 全景快照时间，与实时采样区分标注
   summary: string;    // 顶部摘要，现算生成
+  /** 顶部两行摘要：第一行计数摘要，第二行状态/关注提示；现算生成，不得写死 */
+  summaryLines: [string, string];
   counts: {
     spaces: number; trackedProjects: number; userGoals: number; tasks: number;
     fileEntries: number; memoryEntries: number; // 条目口径，界面须标注

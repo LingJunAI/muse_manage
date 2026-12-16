@@ -9,6 +9,11 @@
 - `snapshotAt`：ISO 时间，界面标「全景快照更新于」，与实时采样时间分开标注。
 - `summary`：顶部摘要，必须现算生成，格式固定：
   `助手跟踪项 N · 用户目标 N · 任务 N 条 · 文件条目 N · 记忆条目 N · 自动化 N（我的 N · 内置 N · 系统 N）· 已连接服务 N 个。`
+- `summaryLines`：顶部两行摘要（与作者面板一致）：第一行内容计数，
+  第二行自动化/已连接/需要关注计数；现算生成，与 `summary` 口径一致。
+- 条目 `updatedAt` 必填（总览「最近活动」按其倒序取最近 6 条）；
+  待处理/异常条目填 `attentionReason`/`attentionLevel` 进入「需要关注」，
+  待生效/已停用的我的自动化自动进入；无异常时如实显示暂无，不得编造。
 - `counts`：字段与 `types.ts` 完全一致；`fileEntries`/`memoryEntries` 是条目口径，界面必须标注「条目」。
 - `items`：逐项条目数组，字段见 `PanelItem`；空占位条目 `status='empty'`。
 - `automations`：自动化数组，字段见 `Automation`；系统成组项带 `groupId/groupLabel`。
@@ -96,7 +101,10 @@
 
 ## 9. 版式与样式
 
-- 导航粘性置顶 → 中间四张指标卡 → 下方逐项列表；数值以 `design/tokens.json` 为准。
-- 类名、文案、组件结构以 `app/src/` 源码为准，逐字复制；
-  验收对照 `assets/screenshots/` 三张示意图与本文件逐项核对。
+- 两行顶部（标题/版本徽标/快照时间/刷新/添加 + 两行摘要）→ 四张指标卡
+  → 粘性工具栏（标签+搜索）→ 总览双栏（最近活动 | 需要关注）+ 一行分区速览；
+  其他分区为逐项列表。数值以 `design/tokens.json` 为准。
+- 类名、文案、组件结构以 `app/src/` 源码为准（含 `components/OverviewPanels.tsx`），
+  逐字复制，不得把总览简化成单行导航+列表；
+  验收对照 `assets/screenshots/` 九张示意图与本文件逐项核对。
 - 隐私：不展示密码、Token、密钥、出口 IP 或任何凭据。

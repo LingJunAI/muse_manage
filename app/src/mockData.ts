@@ -36,6 +36,10 @@ export const mockMetrics: ResourceMetrics = {
 export const mockSnapshot: PanelSnapshot = {
   snapshotAt: '2026-01-01T09:00:00+08:00',
   summary: '示例摘要：助手跟踪项 1 · 用户目标 0 · 任务 0 条 · 文件条目 2 · 记忆条目 2 · 自动化 4（我的 1 · 内置 2 · 系统 1 组）· 已连接服务 1 个。',
+  summaryLines: [
+    '助手跟踪项 1 · 用户目标 0 · 任务 0 条 · 文件条目 2 · 记忆条目 2',
+    '自动化 4（我的 1 · 内置 2 · 系统 1 组）· 已连接服务 1 个 · 需要关注 1 项（示例）',
+  ],
   counts: {
     spaces: 1, trackedProjects: 1, userGoals: 0, tasks: 0,
     fileEntries: 2, memoryEntries: 2,
@@ -44,12 +48,12 @@ export const mockSnapshot: PanelSnapshot = {
     connectedServices: 1, devices: 0,
   },
   items: [
-    { id: 'space-1', kind: 'space', title: 'Muse 全景管理面板（示例）', description: '集中查看全部资源', status: 'active', section: 'spaces', meta: { 类型: '交互应用', 占用: '示例 180 MB' } },
-    { id: 'mem-1', kind: 'memory', title: '示例记忆：偏好中文交流', status: 'active', section: 'memory' },
-    { id: 'mem-2', kind: 'memory', title: '示例记忆：主题色天青 + 薄雾蓝', status: 'active', section: 'memory' },
-    { id: 'file-1', kind: 'file', title: '示例文件 template.zip', status: 'active', section: 'memory' },
-    { id: 'skill-1', kind: 'skill', title: '示例技能 shopping', description: '示例描述：购物比价', status: 'catalog', section: 'capabilities' },
-    { id: 'conn-1', kind: 'connector', title: '示例连接器 GitHub', description: '示例描述：已连接', status: 'connected', section: 'capabilities' },
+    { id: 'space-1', kind: 'space', title: 'Muse 全景管理面板（示例）', description: '集中查看全部资源', status: 'active', section: 'spaces', meta: { 类型: '交互应用', 占用: '示例 180 MB' }, createdAt: '2026-01-01T08:00:00+08:00', updatedAt: '2026-01-01T09:00:00+08:00' },
+    { id: 'mem-1', kind: 'memory', title: '示例记忆：偏好中文交流', status: 'active', section: 'memory', updatedAt: '2026-01-01T08:40:00+08:00' },
+    { id: 'mem-2', kind: 'memory', title: '示例记忆：主题色天青 + 薄雾蓝', status: 'active', section: 'memory', updatedAt: '2026-01-01T08:30:00+08:00' },
+    { id: 'file-1', kind: 'file', title: '示例文件 template.zip', status: 'active', section: 'memory', updatedAt: '2026-01-01T08:20:00+08:00', attentionReason: '示例：文件较大，建议确认是否归档', attentionLevel: 'info' },
+    { id: 'skill-1', kind: 'skill', title: '示例技能 shopping', description: '示例描述：购物比价', status: 'catalog', section: 'capabilities', updatedAt: '2026-01-01T08:10:00+08:00' },
+    { id: 'conn-1', kind: 'connector', title: '示例连接器 GitHub', description: '示例描述：已连接', status: 'connected', section: 'capabilities', updatedAt: '2026-01-01T08:50:00+08:00' },
   ],
   automations: [
     { id: 'auto-mine-1', name: '示例自动化：整理文件', description: '用户自建自动化示例', category: 'mine', enabled: true, scheduleLabel: '每天 09:03', nextRunAt: '2026-01-02T09:03:00+08:00' },
@@ -60,8 +64,8 @@ export const mockSnapshot: PanelSnapshot = {
 };
 
 export const mockUpdateState: UpdateState = {
-  currentVersion: '0.6.1',
-  latestVersion: '0.6.1',
+  currentVersion: '0.7.0',
+  latestVersion: '0.7.0',
   hasUpdate: false,
   changelogExcerpt: null,
   lastCheckedAt: '2026-01-01T09:00:00+08:00',
