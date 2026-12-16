@@ -36,7 +36,7 @@
 - 顶部压缩：导航单行横向滑动（隐藏滚动条），标题、搜索、版本徽标同行不折行，首屏优先给内容
 - 触摸目标：按钮、输入框、导航标签、分页按钮最小高度 44px
 - 输入框字号 ≥16px，防止 iOS 聚焦时自动放大页面
-- ≤360px 窄屏：能力中心/自动化等两列指标卡改单列，隐藏搜索框
+- ≤560px 窄屏：四张指标卡改单列（能力中心/自动化不再挤成两列）；≤360px 隐藏搜索框
 - 安全区：导航与页面使用 env(safe-area-inset-*) padding，适配刘海/挖孔屏
 - viewport 为 width=device-width, initial-scale=1, viewport-fit=cover；允许双指缩放，不要 user-scalable=no
 - 长文本（汇总、描述、计数、长名称）在手机上允许换行，不用省略号截断；无横向溢出
@@ -53,7 +53,7 @@
 
 - 本面板以通用源码分发：逐字复制 `app/` 全部文件（前端组件、样式、后端动作、数据契约），只实现 `app/server/dataAdapter.ts` 并填入安装者自己的数据，禁止凭规格重新设计；成品与原版一模一样、只换数据。
 - 数据口径、状态枚举、计数、状态机以 `app/CONTRACT.md` 为准，动作契约以 `app/server/schema.ts` 为准，数值以 `design/tokens.json` 为准。
-- 版式验收对照 `assets/screenshots/`：overview.svg、automation.svg、update-dialog.svg，并按 INSTALL.md 文件清单逐项核对。
+- 版式验收对照 `assets/screenshots/` 全部九张：overview.svg、resources.svg、spaces.svg、memory.svg、capability.svg、automation.svg、all.svg、update-dialog.svg、mobile.svg，并按 INSTALL.md 文件清单逐项核对。
 
 ## UI 风格
 

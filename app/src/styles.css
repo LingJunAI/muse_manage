@@ -175,7 +175,7 @@ p, .desc { text-wrap: pretty; } /* 避免孤字断行 */
 /* ── 移动端 ───────────────────────────────────────────
    规则：顶部压缩（导航单行横向滑动）、触摸目标 ≥44px、
    输入字号 ≥16px 防 iOS 聚焦放大、截断文本允许换行、
-   安全区 padding、≤360px 两列卡片改单列。
+   安全区 padding、≤560px 指标卡改单列。
    viewport 须为 width=device-width, initial-scale=1, viewport-fit=cover，
    允许双指缩放，不要 user-scalable=no。 */
 @media (max-width: 760px) {
@@ -200,9 +200,11 @@ p, .desc { text-wrap: pretty; } /* 避免孤字断行 */
   .icon-btn, .chip, .filter-row { min-height: var(--touch-target); }
   .dialog { padding: var(--space-lg); }
 }
-@media (max-width: 360px) {
-  /* 窄屏：能力中心/自动化等两列指标卡改单列，避免文字挤压 */
+@media (max-width: 560px) {
+  /* 窄屏：四张指标卡改单列，能力中心/自动化不再挤成两列 */
   .kpi-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) {
   .version-cards { grid-template-columns: 1fr; }
   .nav-search { display: none; }
 }
