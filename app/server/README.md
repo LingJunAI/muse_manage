@@ -18,8 +18,8 @@
 | `getMetrics` | 无 | `{ metrics }` | 实时指标（10 秒采样）。内存含 Balloon，磁盘区分配额/实测，负载非利用率 |
 | `getCatalog` | 无 | `{ skills, connectors, customSkills, customConnectors }` | 技能/连接器目录逐项，含描述 |
 | `getSnapshot` | 无 | `{ snapshot, update }` | 读快照并叠加置顶/隐藏/覆盖/手动条目；无存量时现场盘点 |
-| `saveSnapshot` | `{ snapshot, measured?, updateCheck? }` | `{ snapshotAt }` | 每日刷新写回；不得覆盖用户操作记录 |
-| `refreshDashboard` | 无 | `{ snapshot, update }` | 重新盘点 + 实测磁盘 + 检查更新 |
+| `saveSnapshot` | `{ snapshot, measured?, updateCheck? }` | `{ snapshotAt }` | 手动刷新写回；不得覆盖用户操作记录 |
+| `refreshDashboard` | 无 | `{ snapshot, update }` | 手动刷新：重新盘点 + 实测磁盘（不检查更新） |
 | `createItem` / `updateItem` | `{ draft }` / `{ id, draft }` | `{ item }` | 手动条目增改；非手动条目编辑走覆盖记录 |
 | `toggleComplete` | `{ id, completed }` | `{ item }` | 标记完成/进行中 |
 | `deleteItem` | `{ id, scope }` | `{ deletedId, scope }` | 记忆 `real` 才删真实记忆，`panel_only` 只隐藏 |
@@ -28,7 +28,7 @@
 | `setAutomationEnabled` / `deleteAutomation` | `{ id, enabled }` / `{ id }` | `{ automation }` | 仅 `mine` 可操作，builtin/system 服务端拒绝 |
 | `confirmAutomation` | `{ id, enabled, nextRunAt?, scheduleLabel? }` | `{ automation }` | 待生效 → 已启用/已停用的唯一入口 |
 | `confirmUpdateCheck` | 检查结果字段 | `{ update }` | 代查更新结果回写 |
-| `setAutoUpgrade` / `ignoreVersion` | `{ autoUpgrade }` / `{ version }` | `{ update }` | 自动升级开关（默认关）、忽略此版本 |
+| `ignoreVersion` | `{ version }` | `{ update }` | 忽略此版本（更高版本仍提示） |
 | `startUpgrade` / `confirmUpgrade` | 无 / `{ newVersion, previousVersion }` | `{ update }` | 记录旧版并触发升级；确认后才改版本号 |
 
 失败统一返回 `{ ok: false, error: string }`，错误文案用中文、如实说明，
@@ -38,6 +38,6 @@
 
 - 自动化：新建/编辑/启停 → `pendingActivation=true`（界面标「待生效」）
   → Muse 落实真实定时任务 → `confirmAutomation` 回写 → `pendingActivation=false`。
-- 更新：检查发现新版 → 提示（可忽略此版本）→ `startUpgrade` 标 `upgrading`
+- 更新：用户手动检查发现新版 → 提示（可忽略此版本）→ `startUpgrade` 标 `upgrading`
   并记录 `previousVersion` → Muse 增量改造 → `confirmUpgrade` 改版本号。
   任一步失败都保留旧版本号与错误信息，不得假装已生效/已更新。

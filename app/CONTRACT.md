@@ -71,14 +71,13 @@
 ## 7. 更新状态机
 
 ```
-每日刷新/打开面板(6h节流)/手动检查 ──► 读仓库 VERSION+CHANGELOG
+用户点击「检查更新」（仅手动，不建定时任务） ──► 读仓库 VERSION+CHANGELOG
    ├─ 无新版：显示已是最新，记录 lastCheckedAt
    ├─ 有新版：导航徽标+横幅提示，可看日志，可忽略此版本（更高版本仍提示）
    └─ 检查失败：静默，只记录时间；直连失败改走 Muse 代查回写
 有新版 ──► startUpgrade（记录 previousVersion，upgrading=true）
         ──► Muse 拉取仓库增量改造，保留用户数据
         ──► confirmUpgrade（currentVersion=新版，upgrading=false）
-自动升级开关默认关；开启后每日刷新发现新版自动走同一流程并通知结果。
 只读公开仓库，不发送任何用户数据。
 ```
 

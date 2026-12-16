@@ -39,7 +39,7 @@ export interface DataAdapter {
     customSkills: CatalogEntry[]; customConnectors: CatalogEntry[];
   }>;
 
-  // ── 全景盘点（每日刷新与手动刷新调用） ─────────────────
+  // ── 全景盘点（打开面板与手动刷新调用） ─────────────────
   /**
    * 盘点当前用户全部资源并生成快照条目：空间、项目（跟踪项）、用户目标、
    * 任务、记忆条目、文件条目、自动化（分 mine/builtin/system）、设备。

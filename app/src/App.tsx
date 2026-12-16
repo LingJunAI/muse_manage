@@ -176,8 +176,7 @@ export default function App() {
       {showUpdate && (
         <UpdateDialog state={update} onClose={() => setShowUpdate(false)}
           onCheck={onCheckUpdate} onUpgrade={onUpgradeNow}
-          onIgnore={() => update.latestVersion && setUpdate(ignoreVersion(update, update.latestVersion))}
-          onAutoUpgrade={(v) => setUpdate({ ...update, autoUpgrade: v })} />
+          onIgnore={() => update.latestVersion && setUpdate(ignoreVersion(update, update.latestVersion))} />
       )}
       {deleteTarget && (
         <DeleteConfirmDialog item={deleteTarget} onClose={() => setDeleteTarget(null)}
@@ -392,9 +391,9 @@ function AutomationCard({ automation: a, onToggle, onEdit, onDelete }: {
   );
 }
 
-function UpdateDialog({ state, onClose, onCheck, onUpgrade, onIgnore, onAutoUpgrade }: {
+function UpdateDialog({ state, onClose, onCheck, onUpgrade, onIgnore }: {
   state: UpdateState; onClose: () => void; onCheck: () => void; onUpgrade: () => void;
-  onIgnore: () => void; onAutoUpgrade: (v: boolean) => void;
+  onIgnore: () => void;
 }) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -416,7 +415,7 @@ function UpdateDialog({ state, onClose, onCheck, onUpgrade, onIgnore, onAutoUpgr
           <span className="status-dot" />
           <span className="desc">{state.hasUpdate
             ? `有新版本 ${state.latestVersion}，可查看更新日志后一键升级。`
-            : '已是最新版本。每天全景刷新时会自动检查模板仓库，打开面板时也会节流检查。'}</span>
+            : '已是最新版本。更新只在你点击「检查更新」时手动检查，不会自动更新。'}</span>
         </div>
         {state.hasUpdate && state.changelogExcerpt && (
           <pre className="desc" style={{ whiteSpace: 'pre-wrap', font: 'var(--font-body)' }}>{state.changelogExcerpt}</pre>
@@ -431,18 +430,6 @@ function UpdateDialog({ state, onClose, onCheck, onUpgrade, onIgnore, onAutoUpgr
           <a className="btn btn-link" href="https://github.com/LingJunAI/muse_manage" target="_blank" rel="noreferrer">模板仓库 ↗</a>
         </div>
 
-        <div className="setting-card">
-          <div className="grow">
-            <div className="item-title">自动升级</div>
-            <p className="desc" style={{ color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-              默认关闭，只提示不自动改。开启后，每日全景刷新发现新版会自动升级并通知结果。
-            </p>
-          </div>
-          <label className="switch">
-            <input type="checkbox" checked={state.autoUpgrade} onChange={(e) => onAutoUpgrade(e.target.checked)} />
-            <span className="track" />
-          </label>
-        </div>
 
         <p className="footnote desc">更新源是公开模板仓库 LingJunAI/muse_manage，只读取版本号与更新日志，不发送任何用户数据。</p>
       </div>

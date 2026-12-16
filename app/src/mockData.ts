@@ -52,7 +52,7 @@ export const mockSnapshot: PanelSnapshot = {
     { id: 'conn-1', kind: 'connector', title: '示例连接器 GitHub', description: '示例描述：已连接', status: 'connected', section: 'capabilities' },
   ],
   automations: [
-    { id: 'auto-mine-1', name: '全景面板每日刷新（示例）', description: '每天自动刷新全景快照', category: 'mine', enabled: true, scheduleLabel: '每天 09:03', nextRunAt: '2026-01-02T09:03:00+08:00' },
+    { id: 'auto-mine-1', name: '示例自动化：整理文件', description: '用户自建自动化示例', category: 'mine', enabled: true, scheduleLabel: '每天 09:03', nextRunAt: '2026-01-02T09:03:00+08:00' },
     { id: 'auto-builtin-1', name: '心跳检查 heartbeat（示例）', description: '内置任务', category: 'builtin', enabled: true, scheduleLabel: '每 30 分钟' },
     { id: 'auto-builtin-2', name: '功能导览（示例）', description: '内置任务', category: 'builtin', enabled: true, scheduleLabel: '每天 11:03' },
     { id: 'auto-system-group', name: 'Feed 每小时更新（24 个，示例）', description: '系统任务成组展示，可展开逐项查看', category: 'system', enabled: true, scheduleLabel: '每小时', groupId: 'feed-pulse', groupLabel: 'Feed 每小时更新' },
@@ -60,14 +60,13 @@ export const mockSnapshot: PanelSnapshot = {
 };
 
 export const mockUpdateState: UpdateState = {
-  currentVersion: '0.5.0',
-  latestVersion: '0.5.0',
+  currentVersion: '0.6.0',
+  latestVersion: '0.6.0',
   hasUpdate: false,
   changelogExcerpt: null,
   lastCheckedAt: '2026-01-01T09:00:00+08:00',
   lastCheckOk: true,
   ignoredVersion: null,
-  autoUpgrade: false,
   upgrading: false,
   previousVersion: null,
   error: null,

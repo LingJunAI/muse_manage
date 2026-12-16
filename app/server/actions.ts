@@ -9,7 +9,7 @@
 import type {
   Automation, PanelItem, PanelSnapshot, SectionId, UpdateState,
 } from '../src/types';
-import { buildUpgradeInstruction, checkForUpdate, ignoreVersion } from '../src/updateCheck';
+import { buildUpgradeInstruction, ignoreVersion } from '../src/updateCheck';
 import type { DataAdapter, PanelStore } from './dataAdapter';
 import {
   fail, scheduleLabelOf, validateAutomationDraft, validateItemDraft,
@@ -20,7 +20,7 @@ import {
   type HideItemInput, type IgnoreVersionInput, type ItemResult,
   type OverrideItemInput, type PinResult, type RestoreHiddenInput,
   type SaveSnapshotInput, type SaveSnapshotResult, type SetAutomationEnabledInput,
-  type SetAutoUpgradeInput, type SetPinnedInput, type ToggleCompleteInput,
+  type SetPinnedInput, type ToggleCompleteInput,
   type UpdateAutomationInput, type UpdateItemInput, type UpdateResult,
 } from './schema';
 
@@ -74,7 +74,7 @@ export function createActions(adapter: DataAdapter) {
     },
 
     /**
-     * 保存全景快照（每日刷新/手动刷新）。
+     * 保存全景快照（打开面板/手动刷新）。
      * measured 写回磁盘实测值；updateCheck 写回更新检查结果；
      * 两者都不得覆盖用户操作记录。
      */
@@ -86,14 +86,11 @@ export function createActions(adapter: DataAdapter) {
       return { ok: true, snapshotAt: input.snapshot.snapshotAt };
     },
 
-    /** 手动刷新：重新盘点 + 实测磁盘 + 检查更新，一次完成。 */
+    /** 手动刷新：重新盘点 + 实测磁盘。更新检查只在用户点击时发生，这里不查。 */
     async refreshDashboard(): Promise<GetSnapshotResult> {
       const store = await load();
       const [snapshot, measured] = await Promise.all([adapter.inventory(), adapter.measureDisk()]);
       store.snapshot = snapshot;
-      const checked = await checkForUpdate(store.update).catch(() => store.update);
-      store.update = checked;
-      if (!checked.lastCheckOk) await adapter.checkUpdateViaAgent().catch(() => undefined);
       await save(store);
       void measured; // 实测值随 metrics 通道展示，快照只存盘点结果
       return { ok: true, snapshot: applyStore(snapshot, store), update: store.update };
@@ -287,18 +284,11 @@ export function createActions(adapter: DataAdapter) {
       return { ok: true, automation };
     },
 
-    // ── 自动更新 ──────────────────────────────────────────
+    // ── 手动检查更新 ──────────────────────────────────────────
     /** 代查回写：直连失败时 Muse 查完仓库后经此写回检查结果。 */
     async confirmUpdateCheck(input: ConfirmUpdateCheckInput): Promise<UpdateResult> {
       const store = await load();
       store.update = { ...store.update, ...input };
-      await save(store);
-      return { ok: true, update: store.update };
-    },
-
-    async setAutoUpgrade(input: SetAutoUpgradeInput): Promise<UpdateResult> {
-      const store = await load();
-      store.update = { ...store.update, autoUpgrade: input.autoUpgrade };
       await save(store);
       return { ok: true, update: store.update };
     },

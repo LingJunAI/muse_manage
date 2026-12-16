@@ -27,9 +27,9 @@ export type GetCatalogResult = ActionResult<{
 export type GetSnapshotResult = ActionResult<{ snapshot: PanelSnapshot; update: UpdateState }>;
 export interface SaveSnapshotInput {
   snapshot: PanelSnapshot;
-  /** 每日刷新实测写回的磁盘/工作区值；无则省略，不得用配额卷冒充 */
+  /** 手动刷新实测写回的磁盘/工作区值；无则省略，不得用配额卷冒充 */
   measured?: ResourceMetrics['disk']['measuredHomeVolume'];
-  /** 每日刷新顺带检查更新的结果；无则省略 */
+  /** 手动检查更新的结果写回；无则省略 */
   updateCheck?: Pick<UpdateState, 'latestVersion' | 'hasUpdate' | 'changelogExcerpt' | 'lastCheckedAt' | 'lastCheckOk'>;
 }
 export type SaveSnapshotResult = ActionResult<{ snapshotAt: string }>;
@@ -58,9 +58,8 @@ export type DeleteAutomationInput = { id: string };
 /** Muse 落实真实定时任务后的回写确认：pendingActivation 置 false 的唯一入口 */
 export type ConfirmAutomationInput = { id: string; enabled: boolean; nextRunAt?: string; scheduleLabel?: string };
 
-// ── 自动更新 ────────────────────────────────────────────────
+// ── 手动检查更新 ────────────────────────────────────────────────
 export type ConfirmUpdateCheckInput = NonNullable<SaveSnapshotInput['updateCheck']>;
-export type SetAutoUpgradeInput = { autoUpgrade: boolean };
 export type IgnoreVersionInput = { version: string };
 /** 升级完成回写：currentVersion 改新版、upgrading 置 false 的唯一入口 */
 export type ConfirmUpgradeInput = { newVersion: string; previousVersion: string };

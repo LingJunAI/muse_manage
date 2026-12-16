@@ -88,7 +88,7 @@ export interface AutomationDraft {
   enabled: boolean;
 }
 
-/** 自动更新状态。只读公开仓库 VERSION/CHANGELOG，不发送用户数据。 */
+/** 更新状态（手动检查）。只读公开仓库 VERSION/CHANGELOG，不发送用户数据。 */
 export interface UpdateState {
   currentVersion: string;
   latestVersion: string | null;
@@ -97,7 +97,6 @@ export interface UpdateState {
   lastCheckedAt: string | null;
   lastCheckOk: boolean;
   ignoredVersion: string | null;   // 忽略此版本，更高版本仍提示
-  autoUpgrade: boolean;            // 默认 false，只提示不自动改
   upgrading: boolean;
   previousVersion: string | null;  // 更新前记录，便于回滚
   error: string | null;

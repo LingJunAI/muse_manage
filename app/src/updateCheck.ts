@@ -1,5 +1,5 @@
 /**
- * 自动更新检查（参考实现）
+ * 手动检查更新（参考实现）
  * 更新源：公开模板仓库，只读 VERSION 与 CHANGELOG.md，不发送任何用户数据。
  * 检查失败静默跳过，只记录时间；升级动作由用户自己的 Muse 执行，
  * 面板只负责发现、提示、触发与回写确认，不得假装已更新。
@@ -8,7 +8,6 @@ import type { UpdateState } from './types';
 
 export const UPDATE_REPO = 'LingJunAI/muse_manage';
 const RAW_BASE = `https://raw.githubusercontent.com/${UPDATE_REPO}/main`;
-export const CHECK_THROTTLE_MS = 6 * 60 * 60 * 1000; // 打开面板时 6 小时节流
 
 /** 语义版本比较：a>b 返回 1，a<b 返回 -1，相等 0。 */
 export function compareVersions(a: string, b: string): number {
@@ -30,14 +29,9 @@ export function extractChangelogSection(changelog: string, version: string): str
   return (end < 0 ? rest : rest.slice(0, end)).join('\n').trim() || null;
 }
 
-export function shouldCheck(state: UpdateState, now = Date.now(), force = false): boolean {
-  if (force) return true;
-  if (!state.lastCheckedAt) return true;
-  return now - Date.parse(state.lastCheckedAt) >= CHECK_THROTTLE_MS;
-}
-
 /**
- * 检查更新。fetchImpl 可注入，便于安装方在受限环境改走
+ * 手动检查更新：只在用户点击「检查更新」时调用，不建定时任务、不自动检查。
+ * fetchImpl 可注入，便于安装方在受限环境改走
  * 「请 Muse 代查并回写」的通道（直连失败时的兜底）。
  */
 export async function checkForUpdate(
