@@ -1,5 +1,5 @@
 /**
- * Muse 全景管理面板 1.0.0 —— 实机源码脱敏移植（仓库 LingJunAI/muse_manage）。
+ * Muse 全景管理面板 1.0.3 —— 实机源码脱敏移植（仓库 LingJunAI/muse_manage）。
  * 本文件与作者面板实机源码逐字一致，仅版本号与本注释为移植时写入；
  * 不含作者任何数据、账号或凭据。数据接入点：本文件全部动作读取/写入
  * 安装者自己的 Muse 环境（快照由安装者自己的 Muse 盘点回写，
@@ -286,7 +286,14 @@ const spaceDetailOut = z.object({
  * written back through confirmUpdate, so the UI only claims the new
  * version after confirmation. State lives in the meta table.
  */
-const PANEL_VERSION = "1.0.0";
+/**
+ * Built-in panel version. MUST always equal the template repo's VERSION
+ * file (and app/package.json version) for the same release: 1.0.1/1.0.2
+ * shipped with PANEL_VERSION still at 1.0.0, so freshly installed panels
+ * immediately reported a phantom "new version" and updates never settled.
+ * Bump all three together on every release.
+ */
+const PANEL_VERSION = "1.0.3";
 const UPDATE_REPO_URL = "https://github.com/LingJunAI/muse_manage";
 const UPDATE_VERSION_URL =
   "https://raw.githubusercontent.com/LingJunAI/muse_manage/main/VERSION";
@@ -342,11 +349,11 @@ async function loadUpdateState(ctx: Ctx): Promise<UpdateState> {
   const db = ctx.db<typeof schema>();
   const rows = await db.select().from(schema.meta);
   const get = (k: string) => rows.find((r) => r.key === `update:${k}`)?.value ?? "";
-  const installed = get("installedVersion");
-  const currentVersion =
-    installed && compareVersions(installed, PANEL_VERSION) >= 0
-      ? installed
-      : PANEL_VERSION;
+  // The running code is the truth for the current version. Trusting a
+  // meta "installedVersion" above the code version masked the 1.0.1/1.0.2
+  // mismatch (repo VERSION ahead of PANEL_VERSION) and could claim an
+  // upgrade that never actually landed in code.
+  const currentVersion = PANEL_VERSION;
   const latestVersion = get("latestVersion");
   const stateRaw = get("state");
   return {
@@ -407,9 +414,10 @@ async function startUpgrade(
 更新源（公开只读仓库）：${UPDATE_REPO_URL}
 请执行：
 1. 拉取/读取该仓库最新内容，重点读 SPEC.md、INSTALL.md、CHANGELOG.md 中 ${target} 的变更说明。
-2. 对现有面板（slug: muse-quan-jing-guan-li-mian-ban）按新版规格做增量改造，不要重建、不要清空数据：必须保留用户数据——置顶、手动条目、面板自动化记录、隐藏/覆盖记录与已忽略版本。
-3. 把面板内置版本号更新为 ${target}。升级前的旧版本号是 ${state.currentVersion}（面板已记录，如升级失败可据此回滚到旧版规格）。
-4. 只读公开仓库，不要把任何用户数据、密码、Token 或密钥发送到外部。
+2. 先核对版本一致性：仓库根目录 VERSION、app/server/src/actions.ts 里的 PANEL_VERSION、app/package.json 的 version 三者必须都等于 ${target}。任一不一致说明仓库发版有误，不要安装，回写 ok=false 并在 message 里写明哪个文件是哪个版本，面板保留旧版本。
+3. 对现有面板（slug: muse-quan-jing-guan-li-mian-ban）按新版规格做增量改造，不要重建、不要清空数据：必须保留用户数据——置顶、手动条目、面板自动化记录、隐藏/覆盖记录与已忽略版本。
+4. 把面板内置版本号更新为 ${target}，改造完成并构建生效后再回写确认（确认动作会校验回写版本与面板代码内置版本一致，不一致按升级未生效处理）。升级前的旧版本号是 ${state.currentVersion}（面板已记录，如升级失败可据此回滚到旧版规格）。
+5. 只读公开仓库，不要把任何用户数据、密码、Token 或密钥发送到外部。
 
 注意：你是后台任务会话，可能无法直接发起面板的构建改造。若你无法发起改造，不要假装升级成功：调用确认动作回写 ok=false，并在 message 里说明请用户在主对话中让 Muse 按模板仓库升级面板，面板会保留旧版本与全部数据。
 
@@ -1369,8 +1377,18 @@ export const Actions = {
     response: z.object({ update: updateOut }),
     async handler(ctx, args) {
       const state = await loadUpdateState(ctx);
-      if (args.ok) {
-        const version = args.version || state.targetVersion;
+      const claimed = args.version || state.targetVersion;
+      if (args.ok && claimed !== PANEL_VERSION) {
+        // The agent claims success but the running code still carries a
+        // different built-in version: the upgrade did not actually land
+        // (or the repo shipped mismatched versions, as in 1.0.1/1.0.2).
+        // Record failure honestly instead of claiming the new version.
+        await saveUpdateMeta(ctx, {
+          state: "failed",
+          message: `升级未生效：回写版本 ${claimed || "（空）"} 与面板代码内置版本 ${PANEL_VERSION} 不一致，仍在运行 ${PANEL_VERSION}。请在主对话中让 Muse 按模板仓库重新升级，并核对仓库 VERSION 与代码 PANEL_VERSION 一致。`,
+        });
+      } else if (args.ok) {
+        const version = claimed;
         await saveUpdateMeta(ctx, {
           installedVersion: version,
           latestVersion: version,

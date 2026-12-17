@@ -1,4 +1,4 @@
-// 数据表结构（实机源码脱敏移植 1.0.0）：表结构与作者面板一致，行数据为安装者自己的。
+// 数据表结构（实机源码脱敏移植 1.0.3）：表结构与作者面板一致，行数据为安装者自己的。
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const CATEGORIES = [

@@ -1,5 +1,5 @@
 /**
- * Muse 全景管理面板 1.0.0 —— 实机源码脱敏移植（仓库 LingJunAI/muse_manage）。
+ * Muse 全景管理面板 1.0.3 —— 实机源码脱敏移植（仓库 LingJunAI/muse_manage）。
  * 界面结构、命名、文案、版式与取数口径与作者面板实机逐字一致；
  * 显示的数据全部来自安装者自己的环境（server/src/actions.ts 动作），
  * 本文件不含作者任何数据。安装时逐字复制，禁止凭规格重新设计。
@@ -2153,7 +2153,8 @@ function UpdateSheet({
                 </span>
                 {ignored && "（你已忽略此版本，更高版本仍会提示）"}。
                 点「立即更新」后，由你的 Muse
-                拉取模板仓库增量升级，保留全部用户数据，升级前会记录旧版本号以便回滚。
+                拉取模板仓库增量升级，保留全部用户数据，升级前会记录旧版本号以便回滚。若后台会话无法直接改造面板，这里会如实提示失败原因，届时在主对话中让
+                Muse 按模板仓库升级即可，数据不会丢。
               </p>
               {update.changelog && (
                 <div className="rounded-2xl border border-[var(--border)] bg-[var(--mist-soft)] p-3.5">

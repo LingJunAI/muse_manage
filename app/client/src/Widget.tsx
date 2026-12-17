@@ -1,4 +1,4 @@
-// 小组件（widget）实机源码脱敏移植 1.0.0：与面板共用同一套动作与计数口径，数据为安装者自己的。
+// 小组件（widget）实机源码脱敏移植 1.0.3：与面板共用同一套动作与计数口径，数据为安装者自己的。
 import { useQuery } from "@tanstack/react-query";
 import { widgetId } from "./spaceTarget";
 import { Glance, List, Progress, WidgetFrame } from "./widget-kit";

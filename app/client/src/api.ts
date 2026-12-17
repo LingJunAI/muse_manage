@@ -1,4 +1,4 @@
-// 类型化 RPC 客户端（实机源码脱敏移植 1.0.0）：类型来自 server/src/actions.ts。
+// 类型化 RPC 客户端（实机源码脱敏移植 1.0.3）：类型来自 server/src/actions.ts。
 // Typed RPC client. Types come straight from `server/src/actions.ts` — no
 // codegen. `createActionClient` returns a proxy that POSTs `{action, args}`
 // to `./actions` and returns the typed response.
